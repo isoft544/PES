@@ -2371,7 +2371,7 @@ h1, h2, h3, .wallet-amount, .hero h2 {
 .brand-name .brand-om,
 .auth-brand .brand-name {
   font-family: "Satisfy", cursive !important;
-  font-weight: 400 !important;
+  font-weight: 900 !important;
   text-transform: none !important;
   letter-spacing: 0.2px !important;
   line-height: 1.1;
