@@ -66,6 +66,20 @@
 <span>What will this card be used for?</span>
 <select id="cardPurpose"></select>
 </label>
+<div class="network-field" id="cardNetworkGroup">
+  <span>Card network</span>
+  <div class="network-options" role="radiogroup" aria-label="Select card network">
+    <button type="button" class="network-option selected" data-network="VISA" aria-pressed="true" aria-label="VISA">
+      <span class="net-badge net-badge--visa">VISA</span>
+    </button>
+    <button type="button" class="network-option" data-network="Mastercard" aria-pressed="false" aria-label="Mastercard">
+      <span class="net-badge net-badge--mc"><i></i><b></b></span>
+    </button>
+    <button type="button" class="network-option" data-network="Verve" aria-pressed="false" aria-label="Verve">
+      <span class="net-badge net-badge--verve">VERVE</span>
+    </button>
+  </div>
+</div>
 <div class="builder-info">
 <div>
 <span>Service fee</span>
