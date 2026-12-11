@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>
+   Profile — PesniCom
+  </title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Satisfy&amp;display=swap" rel="stylesheet"/>
+
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="styles.css" rel="stylesheet"/>
+</head>
+<body>
+<div aria-label="Loading" class="page-preloader">
+<img alt="Pesnicom" class="preloader-logo" src="assets/logo.svg"/>
+</div>
+<header class="topbar">
+<div class="top-left">
+<div class="menu-wrap">
+<button aria-expanded="false" aria-label="Open navigation menu" class="icon-button desktop-menu-button" id="menuToggle"><img alt="" class="nav-icon" src="assets/icons/menu.svg"/></button>
+<a aria-label="Open profile" class="mobile-profile-link" href="profile.html">
+<img alt="Your profile" class="avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&amp;h=160&amp;fit=crop&amp;crop=faces"/>
+</a>
+<nav aria-label="Desktop navigation" class="menu-panel" id="menuPanel"><a class="" href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a><a class="" href="browse.html"><img alt="" class="nav-icon" src="assets/icons/search.svg"/><span>Search</span></a><a class="" href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a><a class="" href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a><a class="current" href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a></nav>
+</div>
+</div>
+<a class="brand" href="index.html"><img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/><span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span></a>
+<div class="top-right">
+<a aria-label="Open cart" class="icon-button" href="cart.html"><img alt="" class="nav-icon" src="assets/icons/bag.svg"/><span class="bag-count" data-cart-count="">
+      0
+     </span></a>
+</div>
+</header>
+<nav aria-label="Main navigation" class="bottom-nav"><a class="nav-item" href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a><a class="nav-item" href="browse.html"><img alt="" class="nav-icon" src="assets/icons/search.svg"/><span>Search</span></a><a class="nav-item" href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a><a class="nav-item" href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a><a class="nav-item active" href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a></nav>
+<div class="toast" id="toast">
+</div>
+<main class="page">
+<div class="page-title">
+<h1>
+     Your profile
+    </h1>
+<p>
+     Manage your personal information and account preferences.
+    </p>
+</div>
+<section class="content-panel profile-settings">
+<div class="profile-photo-wrap">
+<img alt="Profile picture" class="profile-photo" id="profilePhoto" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&amp;h=160&amp;fit=crop&amp;crop=faces"/>
+<label aria-label="Edit profile picture" class="photo-edit" for="photoInput">
+<svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path></svg>
+</label>
+<input accept="image/*" hidden="" id="photoInput" type="file"/>
+</div>
+<div class="profile-identity">
+<h2>
+      Alex Morgan
+     </h2>
+<p>
+      alex.morgan@example.com
+     </p>
+<span class="profile-status">
+<svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 3l2 2 3-.5 1 3 2.5 1.5L19 12l1.5 2.5-2.5 1.5-1 3-3-.5-2 2-2-2-3 .5-1-3L3.5 14.5 5 12 3.5 9.5 6 8l1-3 3 .5 2-2z"></path><path d="m9 12 2 2 4-4"></path></svg>
+      Demo account
+     </span>
+</div>
+<div class="profile-row">
+<span>
+      Full name
+     </span>
+<strong>
+      Alex Morgan
+     </strong>
+</div>
+<div class="profile-row">
+<span>
+      Email address
+     </span>
+<strong>
+      alex.morgan@example.com
+     </strong>
+</div>
+<div class="profile-row">
+<span>
+      Phone number
+     </span>
+<strong>
+      Not added
+     </strong>
+</div>
+<p class="muted-note" id="authSessionNote" style="margin-bottom:12px">
+     Signed in on this device for the demo. Use Log out to return to sign in.
+    </p>
+<div class="profile-actions">
+<button class="secondary-button" id="logoutButton">
+<svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>
+      Log out
+     </button>
+<button class="danger-button" id="deleteAccountButton">
+<svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"></path></svg>
+      Delete account
+     </button>
+</div>
+<p class="muted-note">
+     This is a front-end demo. Account actions currently affect only data saved in this browser; connect authentication and account services before production.
+    </p>
+</section>
+</main>
+<footer class="site-footer">
+<div class="footer-line">
+</div>
+<div class="footer-content">
+<div class="footer-links">
+<a href="terms.html">
+      Terms of Service
+     </a>
+<a href="privacy.html">
+      Privacy Policy
+     </a>
+</div>
+<p>
+     © 2026 Pesnicom. All rights reserved.
+    </p>
+</div>
+</footer>
+<script src="products.js">
+</script>
+<script src="app.js">
+</script>
+</body>
+</html>

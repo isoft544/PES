@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>
+   Browse — PesniCom
+  </title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&amp;family=Merriweather:wght@800&amp;display=swap" rel="stylesheet"/>
+
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="styles.css" rel="stylesheet"/>
+</head>
+<body>
+<div aria-label="Loading" class="page-preloader">
+<img alt="Pesnicom" class="preloader-logo" src="assets/logo.svg"/>
+</div>
+<header class="topbar">
+<div class="top-left">
+<div class="menu-wrap">
+<button aria-expanded="false" aria-label="Open navigation menu" class="icon-button desktop-menu-button" id="menuToggle"><img alt="" class="nav-icon" src="assets/icons/menu.svg"/></button>
+<a aria-label="Open profile" class="mobile-profile-link" href="profile.html">
+<img alt="Your profile" class="avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&amp;h=160&amp;fit=crop&amp;crop=faces"/>
+</a>
+<nav aria-label="Desktop navigation" class="menu-panel" id="menuPanel"><a class="" href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a><a class="current" href="browse.html"><img alt="" class="nav-icon" src="assets/icons/search.svg"/><span>Search</span></a><a class="" href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a><a class="" href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a><a class="" href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a></nav>
+</div>
+</div>
+<a class="brand" href="index.html"><img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/><span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span></a>
+<div class="top-right">
+<a aria-label="Open cart" class="icon-button" href="cart.html"><img alt="" class="nav-icon" src="assets/icons/bag.svg"/><span class="bag-count" data-cart-count="">
+      0
+     </span></a>
+</div>
+</header>
+<nav aria-label="Main navigation" class="bottom-nav"><a class="nav-item" href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a><a class="nav-item active" href="browse.html"><img alt="" class="nav-icon" src="assets/icons/search.svg"/><span>Search</span></a><a class="nav-item" href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a><a class="nav-item" href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a><a class="nav-item" href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a></nav>
+<div class="toast" id="toast">
+</div>
+<main class="page"><div class="page-title">
+<h1>
+     Search cards
+    </h1>
+<p>
+     Find the right card for the way you spend.
+    </p>
+</div>
+<section class="store-builder" id="shop">
+<div class="section-heading">
+<div>
+<h2>Build your prepaid card</h2>
+<p>Pick a purpose, set an amount, and add it to your cart. Cards expire in 30 days.</p>
+</div>
+<a class="view-all" href="cards.html">My cards</a>
+</div>
+<div class="builder-layout">
+<div aria-label="What you can pay for" class="builder-gallery" id="useCaseGallery"></div>
+<aside class="builder-panel">
+<h3>Card details</h3>
+<p class="builder-note">Funds are available for 30 days from purchase.</p>
+<label class="builder-field">
+<span>Amount (₦)</span>
+<input id="cardAmount" inputmode="numeric" min="500" placeholder="e.g. 5000" step="100" type="number" value="5000"/>
+</label>
+<label class="builder-field">
+<span>What will this card be used for?</span>
+<select id="cardPurpose"></select>
+</label>
+<div class="builder-info">
+<div>
+<span>Service fee</span>
+<strong id="builderFee">₦0.00</strong>
+</div>
+<div>
+<span>Expiry</span>
+<strong>30 days after purchase</strong>
+</div>
+<div class="builder-total">
+<span>You pay</span>
+<strong id="builderTotal">₦5,000.00</strong>
+</div>
+</div>
+<button class="primary-button builder-cta" id="builderAddBtn" type="button">
+        Add to cart
+      </button>
+</aside>
+</div>
+</section>
+</main>
+<footer class="site-footer">
+<div class="footer-line">
+</div>
+<div class="footer-content">
+<div class="footer-links">
+<a href="terms.html">
+      Terms of Service
+     </a>
+<a href="privacy.html">
+      Privacy Policy
+     </a>
+</div>
+<p>
+     © 2026 Pesnicom. All rights reserved.
+    </p>
+</div>
+</footer>
+<script src="products.js">
+</script>
+<script src="app.js">
+</script>
+</body>
+</html>

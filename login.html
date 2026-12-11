@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Sign in — PesniCom</title>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&amp;family=Merriweather:wght@800&amp;display=swap" rel="stylesheet"/>
+
+<link href="styles.css" rel="stylesheet"/>
+</head>
+<body>
+<div aria-label="Loading" class="page-preloader">
+<img alt="Pesnicom" class="preloader-logo" src="assets/logo.svg"/>
+</div>
+<div class="auth-page">
+<aside class="auth-visual">
+<div class="auth-visual-inner">
+<a class="auth-brand" href="index.html"><img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/><span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span></a>
+<div class="auth-headline">
+<h1>Welcome back to simpler spending.</h1>
+<p>Sign in to manage your prepaid cards, wallet, and payments in one place.</p>
+</div>
+<div class="auth-points">
+<div class="auth-point">
+<div class="auth-point-icon"><svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3z"></path></svg></div>
+<span>Bank-grade protection on every session</span>
+</div>
+<div class="auth-point">
+<div class="auth-point-icon"><svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg></div>
+<span>Instant access to your cards and balance</span>
+</div>
+<div class="auth-point">
+<div class="auth-point-icon"></div>
+<span>One account for every spend category</span>
+</div>
+</div>
+</div>
+<p style="position:relative;z-index:1;font-size:11px;color:#8a8e84;margin:0">
+        © 2026 Pesnicom. Demo front-end only.
+      </p>
+</aside>
+<main class="auth-panel">
+<div class="auth-card">
+<h2>Sign in</h2>
+<p class="auth-sub">Enter your details to continue to your wallet.</p>
+<div class="auth-error" id="authError" role="alert"></div>
+<form class="auth-form" id="loginForm" novalidate="">
+<label>
+            Email address
+            <input autocomplete="email" id="email" name="email" placeholder="you@example.com" required="" type="email"/>
+</label>
+<label>
+            Password
+            <input autocomplete="current-password" id="password" minlength="6" name="password" placeholder="Enter your password" required="" type="password"/>
+</label>
+<div class="auth-row">
+<label class="auth-checkbox">
+<input id="remember" name="remember" type="checkbox"/>
+              Remember me
+            </label>
+<a href="#" id="forgotLink">Forgot password?</a>
+</div>
+<button class="auth-submit" id="loginSubmit" type="submit">
+            Sign in
+          </button>
+</form>
+<div class="auth-divider">or</div>
+<button class="auth-alt" id="demoLogin" type="button">
+<svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.5 5.5l2.5 2.5M16 16l2.5 2.5M18.5 5.5 16 8M8 16l-2.5 2.5"></path></svg>
+          Continue with demo account
+        </button>
+<p class="auth-footer">
+          New to Pesnicom?
+          <a href="signup.html">Create an account</a>
+</p>
+<p class="auth-legal">
+          By continuing you agree to our
+          <a href="terms.html">Terms</a> and
+          <a href="privacy.html">Privacy Policy</a>.
+          This is a front-end demo — no real accounts are created.
+        </p>
+</div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="products.js"></script>
+<script src="app.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide) lucide.createIcons();
+
+      const form = document.getElementById("loginForm");
+      const errorEl = document.getElementById("authError");
+      const submitBtn = document.getElementById("loginSubmit");
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.classList.add("show");
+      }
+
+      function clearError() {
+        errorEl.textContent = "";
+        errorEl.classList.remove("show");
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearError();
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const remember = document.getElementById("remember").checked;
+
+        if (!email || !email.includes("@")) {
+          showError("Enter a valid email address.");
+          return;
+        }
+        if (!password || password.length < 6) {
+          showError("Password must be at least 6 characters.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing in…";
+
+        // Demo auth — replace with real API later
+        setTimeout(() => {
+          const session = {
+            email,
+            name: email.split("@")[0].replace(/[._]/g, " ") || "Alex",
+            signedInAt: new Date().toISOString(),
+            demo: true
+          };
+          localStorage.setItem("pesnicomSession", JSON.stringify(session));
+          if (remember) {
+            localStorage.setItem("pesnicomRemember", "1");
+          } else {
+            localStorage.removeItem("pesnicomRemember");
+          }
+          sessionStorage.removeItem("pesnicomLoggedOut");
+          window.location.href = "index.html";
+        }, 700);
+      });
+
+      document.getElementById("demoLogin").addEventListener("click", () => {
+        const session = {
+          email: "alex.morgan@example.com",
+          name: "Alex Morgan",
+          signedInAt: new Date().toISOString(),
+          demo: true
+        };
+        localStorage.setItem("pesnicomSession", JSON.stringify(session));
+        sessionStorage.removeItem("pesnicomLoggedOut");
+        window.location.href = "index.html";
+      });
+
+      document.getElementById("forgotLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        const toast = document.getElementById("toast");
+        if (toast) {
+          toast.textContent = "Password reset will connect to your auth provider.";
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 2400);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

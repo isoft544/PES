@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Create account — PesniCom</title>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&amp;family=Merriweather:wght@800&amp;display=swap" rel="stylesheet"/>
+
+<link href="styles.css" rel="stylesheet"/>
+</head>
+<body>
+<div aria-label="Loading" class="page-preloader">
+<img alt="Pesnicom" class="preloader-logo" src="assets/logo.svg"/>
+</div>
+<div class="auth-page">
+<aside class="auth-visual">
+<div class="auth-visual-inner">
+<a class="auth-brand" href="index.html"><img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/><span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span></a>
+<div class="auth-headline">
+<h1>Give every spend its own card.</h1>
+<p>Create a free account to shop prepaid cards, track balances, and pay with confidence.</p>
+</div>
+<div class="auth-points">
+<div class="auth-point">
+<div class="auth-point-icon"></div>
+<span>Wallet and cards in one clean view</span>
+</div>
+<div class="auth-point">
+<div class="auth-point-icon"></div>
+<span>You control every payment confirmation</span>
+</div>
+<div class="auth-point">
+<div class="auth-point-icon"><svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-8.5C.5 9 2.5 5 6.5 5c2 0 3.5 1.2 4.5 2.5C12 6.2 13.5 5 15.5 5c4 0 6 4 4 7.5C19 16.5 12 21 12 21z"></path></svg></div>
+<span>Built for everyday Nigerian spending</span>
+</div>
+</div>
+</div>
+<p style="position:relative;z-index:1;font-size:11px;color:#8a8e84;margin:0">
+        © 2026 Pesnicom. Demo front-end only.
+      </p>
+</aside>
+<main class="auth-panel">
+<div class="auth-card">
+<h2>Create account</h2>
+<p class="auth-sub">A few details and you are ready to explore cards.</p>
+<div class="auth-error" id="authError" role="alert"></div>
+<form class="auth-form" id="signupForm" novalidate="">
+<label>
+            Full name
+            <input autocomplete="name" id="fullName" name="fullName" placeholder="Alex Morgan" required="" type="text"/>
+</label>
+<label>
+            Email address
+            <input autocomplete="email" id="email" name="email" placeholder="you@example.com" required="" type="email"/>
+</label>
+<label>
+            Password
+            <input autocomplete="new-password" id="password" minlength="8" name="password" placeholder="At least 8 characters" required="" type="password"/>
+</label>
+<label>
+            Confirm password
+            <input autocomplete="new-password" id="confirm" minlength="8" name="confirm" placeholder="Repeat your password" required="" type="password"/>
+</label>
+<label class="auth-checkbox">
+<input id="terms" name="terms" required="" type="checkbox"/>
+            I agree to the Terms of Service and Privacy Policy
+          </label>
+<button class="auth-submit" id="signupSubmit" type="submit">
+            Create account
+          </button>
+</form>
+<div class="auth-divider">or</div>
+<button class="auth-alt" id="demoSignup" type="button">
+<svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.5 5.5l2.5 2.5M16 16l2.5 2.5M18.5 5.5 16 8M8 16l-2.5 2.5"></path></svg>
+          Continue with demo account
+        </button>
+<p class="auth-footer">
+          Already have an account?
+          <a href="login.html">Sign in</a>
+</p>
+<p class="auth-legal">
+          This is a front-end demo. No real account is created and nothing is sent to a server.
+        </p>
+</div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="products.js"></script>
+<script src="app.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide) lucide.createIcons();
+
+      const form = document.getElementById("signupForm");
+      const errorEl = document.getElementById("authError");
+      const submitBtn = document.getElementById("signupSubmit");
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.classList.add("show");
+      }
+
+      function clearError() {
+        errorEl.textContent = "";
+        errorEl.classList.remove("show");
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearError();
+
+        const fullName = document.getElementById("fullName").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("confirm").value;
+        const terms = document.getElementById("terms").checked;
+
+        if (!fullName || fullName.length < 2) {
+          showError("Enter your full name.");
+          return;
+        }
+        if (!email || !email.includes("@")) {
+          showError("Enter a valid email address.");
+          return;
+        }
+        if (!password || password.length < 8) {
+          showError("Password must be at least 8 characters.");
+          return;
+        }
+        if (password !== confirm) {
+          showError("Passwords do not match.");
+          return;
+        }
+        if (!terms) {
+          showError("Please accept the Terms to continue.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creating account…";
+
+        setTimeout(() => {
+          const session = {
+            email,
+            name: fullName,
+            signedInAt: new Date().toISOString(),
+            demo: true
+          };
+          localStorage.setItem("pesnicomSession", JSON.stringify(session));
+          sessionStorage.removeItem("pesnicomLoggedOut");
+          window.location.href = "index.html";
+        }, 800);
+      });
+
+      document.getElementById("demoSignup").addEventListener("click", () => {
+        const session = {
+          email: "alex.morgan@example.com",
+          name: "Alex Morgan",
+          signedInAt: new Date().toISOString(),
+          demo: true
+        };
+        localStorage.setItem("pesnicomSession", JSON.stringify(session));
+        sessionStorage.removeItem("pesnicomLoggedOut");
+        window.location.href = "index.html";
+      });
+    });
+  </script>
+</body>
+</html>

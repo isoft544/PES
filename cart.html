@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>
+   Cart — PesniCom
+  </title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&amp;family=Merriweather:wght@800&amp;display=swap" rel="stylesheet"/>
+
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="styles.css" rel="stylesheet"/>
+</head>
+<body>
+<div aria-label="Loading" class="page-preloader">
+<img alt="Pesnicom" class="preloader-logo" src="assets/logo.svg"/>
+</div>
+<header class="topbar">
+<div class="top-left">
+<div class="menu-wrap">
+<button aria-expanded="false" aria-label="Open navigation menu" class="icon-button desktop-menu-button" id="menuToggle"><img alt="" class="nav-icon" src="assets/icons/menu.svg"/></button>
+<a aria-label="Open profile" class="mobile-profile-link" href="profile.html">
+<img alt="Your profile" class="avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&amp;h=160&amp;fit=crop&amp;crop=faces"/>
+</a>
+<nav aria-label="Desktop navigation" class="menu-panel" id="menuPanel"><a class="" href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a><a class="" href="browse.html"><img alt="" class="nav-icon" src="assets/icons/search.svg"/><span>Search</span></a><a class="" href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a><a class="" href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a><a class="" href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a></nav>
+</div>
+</div>
+<a class="brand" href="index.html"><img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/><span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span></a>
+<div class="top-right">
+<a aria-label="Open cart" class="icon-button" href="cart.html"><img alt="" class="nav-icon" src="assets/icons/bag.svg"/><span class="bag-count" data-cart-count="">
+      0
+     </span></a>
+</div>
+</header>
+<nav aria-label="Main navigation" class="bottom-nav"><a class="nav-item" href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a><a class="nav-item" href="browse.html"><img alt="" class="nav-icon" src="assets/icons/search.svg"/><span>Search</span></a><a class="nav-item" href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a><a class="nav-item" href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a><a class="nav-item" href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a></nav>
+<div class="toast" id="toast">
+</div>
+<main class="page">
+<div class="page-title">
+<h1>
+     Your cart
+    </h1>
+<p>
+     Review your cards and update quantities before checkout.
+    </p>
+</div>
+<div class="cart-layout">
+<section class="content-panel">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:17px">
+<h2 style="font:800 17px Manrope;margin:0">
+       Cart items
+      </h2>
+<span id="cartItemCount" style="color:var(--muted);font-size:12px">
+       0 items
+      </span>
+</div>
+<div class="cart-list" id="cartList">
+</div>
+</section>
+<aside class="content-panel summary-card">
+<h2>
+      Order summary
+     </h2>
+<div class="summary-line">
+<span>
+       Card subtotal
+      </span>
+<strong id="cartSubtotal">
+       ₦0.00
+      </strong>
+</div>
+<div class="summary-line">
+<span>
+       Service fees
+      </span>
+<strong id="cartFees">
+       ₦0.00
+      </strong>
+</div>
+<div class="summary-line grand-total">
+<strong>
+       Total
+      </strong>
+<strong id="cartTotal">
+       ₦0.00
+      </strong>
+</div>
+<button class="checkout cart-cta" id="checkout">
+      Continue to checkout
+     </button>
+<div class="payment-methods">
+<span class="powered-by">
+       Payments powered by
+       <strong>
+        Paystack
+       </strong>
+</span>
+<div aria-label="Visa, Mastercard and Verve payment methods" class="payment-brands">
+<span aria-label="Visa" class="visa-logo">
+        VISA
+       </span>
+<span aria-label="Mastercard" class="mastercard-logo">
+<i>
+</i>
+<b>
+</b>
+</span>
+<span aria-label="Verve" class="verve-logo">
+        VERVE
+       </span>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<footer class="site-footer">
+<div class="footer-line">
+</div>
+<div class="footer-content">
+<div class="footer-links">
+<a href="terms.html">
+      Terms of Service
+     </a>
+<a href="privacy.html">
+      Privacy Policy
+     </a>
+</div>
+<p>
+     © 2026 Pesnicom. All rights reserved.
+    </p>
+</div>
+</footer>
+<script src="products.js">
+</script>
+<script src="app.js">
+</script>
+</body>
+</html>
