@@ -7,9 +7,55 @@ const getCart = () => read("pesnicomCart", []);
 const getCards = () => read("pesnicomOwnedCards", []);
 const getActivity = () => read("pesnicomActivity", []);
 const saveActivity = list => write("pesnicomActivity", list);
-const walletBalance = () => getCards().reduce((sum, card) => sum + Number(card.balance || 0), 0);
-const countCart = cart => cart.reduce((s, x) => s + x.qty, 0);
 
+/* --------------------------------------------------------------------------
+   Independent Wallet Balance & Security PIN Storage
+   (Wallet balance is completely separate from purchased card balances)
+   -------------------------------------------------------------------------- */
+function getWalletBalance() {
+  const raw = localStorage.getItem("pesnicomWalletBalance");
+  if (raw === null) {
+    // Default initial wallet balance for demo
+    localStorage.setItem("pesnicomWalletBalance", "50000");
+    return 50000;
+  }
+  const val = Number(raw);
+  return Number.isFinite(val) ? val : 0;
+}
+
+function setWalletBalance(amount) {
+  const safe = Math.max(0, Number(amount) || 0);
+  localStorage.setItem("pesnicomWalletBalance", String(safe));
+  updateBadges();
+  return safe;
+}
+
+function getUserPin() {
+  return localStorage.getItem("pesnicomUserPin") || "";
+}
+
+function setUserPin(pin) {
+  localStorage.setItem("pesnicomUserPin", String(pin));
+}
+
+function getUserBankAccount() {
+  const session = getSession();
+  const fullName = (session?.name || "Alex Morgan").toUpperCase();
+  let acct = localStorage.getItem("pesnicomVirtualAccount");
+  if (!acct) {
+    acct = "90" + String(Math.floor(10000000 + Math.random() * 90000000));
+    localStorage.setItem("pesnicomVirtualAccount", acct);
+  }
+  return {
+    bankName: "PesniCom Microfinance Bank",
+    accountNumber: acct,
+    accountName: `PESNICOM / ${fullName}`
+  };
+}
+
+const walletBalance = () => getWalletBalance();
+const cardsTotalBalance = () => getCards().reduce((sum, card) => sum + Number(card.balance || 0), 0);
+const countCart = cart => cart.reduce((s, x) => s + x.qty, 0);
 const itemKeyOf = item => String(item?.key ?? item?.id ?? "");
 
 /* --------------------------------------------------------------------------
@@ -34,20 +80,82 @@ function requireSessionOptional() {
 }
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-function toast(msg) { const el = document.getElementById("toast"); if (!el) return; el.textContent = msg; el.classList.add("show"); clearTimeout(window.pesnicomToastTimer); window.pesnicomToastTimer = setTimeout(() => el.classList.remove("show"), 2400); }
-function updateBadges() { const count = countCart(getCart()); document.querySelectorAll("[data-cart-count]").forEach(el => el.textContent = count); document.querySelectorAll("[data-wallet-balance]").forEach(el => el.textContent = money(walletBalance())); }
-function playCartSound() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const ctx = new C(), now = ctx.currentTime; [880, 1174].forEach((freq, i) => { const osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = "sine"; osc.frequency.setValueAtTime(freq, now + i * .075); gain.gain.setValueAtTime(.0001, now + i * .075); gain.gain.exponentialRampToValueAtTime(.075, now + i * .075 + .012); gain.gain.exponentialRampToValueAtTime(.0001, now + i * .075 + .12); osc.connect(gain); gain.connect(ctx.destination); osc.start(now + i * .075); osc.stop(now + i * .075 + .13); }); setTimeout(() => ctx.close(), 350); } catch (e) {} }
-function buttonFeedback(button, doneText = "Added") { if (!button || button.dataset.busy === "1") return; button.dataset.busy = "1"; const original = button.innerHTML; button.disabled = true; button.classList.add("is-loading"); button.innerHTML = '<span class="mini-spinner"></span>'; setTimeout(() => { button.classList.remove("is-loading"); button.classList.add("is-done"); button.innerHTML = "✓"; setTimeout(() => { button.classList.remove("is-done"); button.innerHTML = original; button.disabled = false; delete button.dataset.busy; }, 650); }, 430); }
 
-function networkBadgeHTML(network) {
+/* Bank-grade Toast Notifications */
+function toast(msg, type = "info") {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.className = `toast toast--${type} show`;
+  el.innerHTML = `<span class="toast-dot"></span><span>${esc(msg)}</span>`;
+  clearTimeout(window.pesnicomToastTimer);
+  window.pesnicomToastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function updateBadges() {
+  const count = countCart(getCart());
+  document.querySelectorAll("[data-cart-count]").forEach(el => el.textContent = count);
+  document.querySelectorAll("[data-wallet-balance]").forEach(el => {
+    if (el.dataset.hidden === "1") return;
+    el.textContent = money(getWalletBalance());
+  });
+}
+
+function playCartSound() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    const ctx = new C(), now = ctx.currentTime;
+    [880, 1174].forEach((freq, i) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * .075);
+      gain.gain.setValueAtTime(.0001, now + i * .075);
+      gain.gain.exponentialRampToValueAtTime(.075, now + i * .075 + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + i * .075 + .12);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * .075);
+      osc.stop(now + i * .075 + .13);
+    });
+    setTimeout(() => ctx.close(), 350);
+  } catch (e) {}
+}
+
+function buttonFeedback(button, doneText = "Added") {
+  if (!button || button.dataset.busy === "1") return;
+  button.dataset.busy = "1";
+  const original = button.innerHTML;
+  button.disabled = true;
+  button.classList.add("is-loading");
+  button.innerHTML = '<span class="mini-spinner"></span>';
+  setTimeout(() => {
+    button.classList.remove("is-loading");
+    button.classList.add("is-done");
+    button.innerHTML = "✓";
+    setTimeout(() => {
+      button.classList.remove("is-done");
+      button.innerHTML = original;
+      button.disabled = false;
+      delete button.dataset.busy;
+    }, 650);
+  }, 430);
+}
+
+function networkBadgeHTML(network, light = false) {
   const net = String(network || "VISA");
   if (net === "Mastercard") {
-    return `<span class="cart-network-row" title="Mastercard"><span class="net-badge net-badge--mc"><i></i><b></b></span><span class="cart-network-label">Mastercard</span></span>`;
+    return `<span class="net-badge net-badge--mc ${light ? "net-badge--mc-light" : ""}"><i></i><b></b></span>`;
   }
   if (net === "Verve") {
-    return `<span class="cart-network-row" title="Verve"><span class="net-badge net-badge--verve">VERVE</span><span class="cart-network-label">Verve</span></span>`;
+    return `<span class="net-badge net-badge--verve ${light ? "net-badge--verve-light" : ""}">VERVE</span>`;
   }
-  return `<span class="cart-network-row" title="VISA"><span class="net-badge net-badge--visa">VISA</span><span class="cart-network-label">Card</span></span>`;
+  return `<span class="net-badge ${light ? "net-badge--visa-light" : "net-badge--visa"}">VISA</span>`;
+}
+
+function cartNetworkRowHTML(network) {
+  const net = String(network || "VISA");
+  const label = net === "Mastercard" ? "Mastercard" : net === "Verve" ? "Verve" : "Card";
+  return `<span class="cart-network-row" title="${esc(net)}">${networkBadgeHTML(net)}<span class="cart-network-label">${label}</span></span>`;
 }
 
 function addToCart(id, button) {
@@ -63,7 +171,7 @@ function addToCart(id, button) {
   updateBadges();
   buttonFeedback(button);
   playCartSound();
-  toast(`${p.name} added to your cart`);
+  toast(`${p.name} added to your cart`, "info");
 }
 
 function changeQty(id, delta, button) {
@@ -98,10 +206,6 @@ function removeItem(id, button) {
     renderCart();
     updateBadges();
   }
-}
-
-function moneyAmount(n) {
-  return money(Number(n) || 0);
 }
 
 function calcFee(amount) {
@@ -198,7 +302,7 @@ function renderStoreBuilder() {
     if (addBtn.dataset.busy === "1") return;
     const amount = Number(amountInput.value);
     if (!Number.isFinite(amount) || amount < 500) {
-      toast("Enter an amount of at least ₦500");
+      toast("Enter an amount of at least ₦500", "warning");
       return;
     }
     const useCase = selectedCase();
@@ -229,7 +333,7 @@ function renderStoreBuilder() {
     updateBadges();
     buttonFeedback(addBtn);
     playCartSound();
-    toast(`${useCase.short} (${selectedNetwork}) · ${money(amount)} added`);
+    toast(`${useCase.short} (${selectedNetwork}) · ${money(amount)} added`, "info");
   });
 }
 
@@ -263,7 +367,7 @@ function renderCart() {
         <div>
           <h3>${esc(x.name)}</h3>
           <p class="cart-item-price">${money(x.value)}</p>
-          ${networkBadgeHTML(x.network)}
+          ${cartNetworkRowHTML(x.network)}
           <div class="quantity">
             <button
               type="button"
@@ -321,74 +425,437 @@ function renderCart() {
   updateBadges();
 }
 
+/* --------------------------------------------------------------------------
+   Card Generation: Dual Credentials (Payment Gateways + PesniCom NG Portal)
+   -------------------------------------------------------------------------- */
+function generateGatewayPan(network) {
+  const prefix = network === "Mastercard" ? "5399" : network === "Verve" ? "5061" : "4532";
+  const rest = Array.from({ length: 12 }, () => Math.floor(Math.random() * 10)).join("");
+  return prefix + rest;
+}
+
+function generatePortalCardId() {
+  const block1 = Math.floor(1000 + Math.random() * 9000);
+  const block2 = Math.floor(1000 + Math.random() * 9000);
+  return `PCN-${block1}-${block2}`;
+}
+
 function makeCard(p) {
-  const n = String(Math.floor(1000 + Math.random() * 9000)) + String(Math.floor(1000 + Math.random() * 9000)) + String(Math.floor(1000 + Math.random() * 9000)) + String(Math.floor(1000 + Math.random() * 9000));
-  const now = new Date(), exp = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-  return { id: `tc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, productId: p.id, name: p.name, network: p.network || "VISA", value: p.value, originalBalance: p.value, balance: p.value, fee: p.fee, image: p.image, number: n, expiry: `${String(exp.getMonth() + 1).padStart(2, "0")}/${String(exp.getFullYear()).slice(-2)}`, createdAt: new Date().toISOString(), transactions: [] };
+  const network = p.network || "VISA";
+  const pan = generateGatewayPan(network);
+  const cvv = String(Math.floor(100 + Math.random() * 900));
+  const portalNumber = generatePortalCardId();
+  const portalSecurityCode = String(Math.floor(100000 + Math.random() * 900000));
+  const now = new Date();
+  const exp = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  return {
+    id: `tc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    productId: p.id,
+    name: p.name,
+    purpose: p.purpose || p.name,
+    network,
+    value: p.value,
+    originalBalance: p.value,
+    balance: p.value,
+    fee: p.fee,
+    image: p.image,
+    number: pan,
+    cvv,
+    portalNumber,
+    portalSecurityCode,
+    expiry: `${String(exp.getMonth() + 1).padStart(2, "0")}/${String(exp.getFullYear()).slice(-2)}`,
+    createdAt: new Date().toISOString(),
+    transactions: []
+  };
+}
+
+/* --------------------------------------------------------------------------
+   OPay-Style Secured 4-Digit PIN Pad & Bank-Grade Checkout Processing
+   -------------------------------------------------------------------------- */
+function ensureModal() {
+  let modal = document.getElementById("pesnicomModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "pesnicomModal";
+    modal.className = "pesnicom-modal";
+    modal.innerHTML = '<div class="modal-backdrop" onclick="closePesniComModal()"></div><section class="modal-dialog" id="modalDialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" aria-label="Close details" onclick="closePesniComModal()">✕</button><div id="modalContent"></div></section>';
+    document.body.appendChild(modal);
+  }
+  return modal;
+}
+
+function showModal(html, extraDialogClass = "") {
+  const modal = ensureModal();
+  const dialog = document.getElementById("modalDialog");
+  dialog.className = `modal-dialog ${extraDialogClass}`.trim();
+  document.getElementById("modalContent").innerHTML = html;
+  modal.classList.add("open");
+  document.body.classList.add("modal-open");
+}
+
+function closePesniComModal() {
+  document.getElementById("pesnicomModal")?.classList.remove("open");
+  document.body.classList.remove("modal-open");
+}
+
+function openPinPadCheckout(cart, grandTotal) {
+  const savedPin = getUserPin();
+  if (!savedPin) {
+    toast("Set your 4-digit transaction PIN in Profile first", "warning");
+    showModal(`
+      <div class="tx-result-box">
+        <div class="tx-status-icon tx-status-icon--network">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <span class="tx-result-badge tx-result-badge--network">PIN REQUIRED</span>
+        <h2 id="modalTitle">Transaction PIN Not Set</h2>
+        <p>For your account security, you must create a 4-digit transaction PIN on your Profile page before purchasing prepaid cards.</p>
+        <div class="tx-result-actions">
+          <a class="primary-button" href="profile.html" style="justify-content:center;background:#0a1628!important;color:#fff!important;">Set 4-Digit PIN in Profile</a>
+          <button type="button" class="secondary-button" onclick="closePesniComModal()">Cancel</button>
+        </div>
+      </div>
+    `, "pinpad-dialog");
+    return;
+  }
+
+  let entered = "";
+  const walletBal = getWalletBalance();
+
+  showModal(`
+    <div class="pinpad-header">
+      <div class="pinpad-shield">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <h2 id="modalTitle">Enter Transaction PIN</h2>
+      <p>Authorize your PesniCom card purchase</p>
+    </div>
+
+    <div class="pinpad-summary">
+      <div><span>Amount to Debit</span><strong>${money(grandTotal)}</strong></div>
+      <div><span>Wallet Balance</span><strong>${money(walletBal)}</strong></div>
+    </div>
+
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+    <div class="pinpad-error" id="pinpadError"></div>
+
+    <div class="pinpad-grid" id="pinpadGrid">
+      <button type="button" class="pin-key" data-digit="1">1</button>
+      <button type="button" class="pin-key" data-digit="2">2</button>
+      <button type="button" class="pin-key" data-digit="3">3</button>
+      <button type="button" class="pin-key" data-digit="4">4</button>
+      <button type="button" class="pin-key" data-digit="5">5</button>
+      <button type="button" class="pin-key" data-digit="6">6</button>
+      <button type="button" class="pin-key" data-digit="7">7</button>
+      <button type="button" class="pin-key" data-digit="8">8</button>
+      <button type="button" class="pin-key" data-digit="9">9</button>
+      <button type="button" class="pin-key pin-key--fn" data-action="clear">Clear</button>
+      <button type="button" class="pin-key" data-digit="0">0</button>
+      <button type="button" class="pin-key pin-key--fn" data-action="back">⌫</button>
+    </div>
+    <div class="pinpad-secure-note">Secured by PesniCom Vault Encryption</div>
+  `, "pinpad-dialog");
+
+  const dots = document.querySelectorAll("#pinDots .pin-dot");
+  const errEl = document.getElementById("pinpadError");
+
+  function syncDots(isError = false) {
+    dots.forEach((d, idx) => {
+      d.classList.toggle("filled", idx < entered.length);
+      d.classList.toggle("error", isError);
+    });
+  }
+
+  function submitPin() {
+    if (entered !== savedPin) {
+      syncDots(true);
+      if (errEl) errEl.textContent = "Incorrect 4-digit PIN. Please try again.";
+      toast("Incorrect transaction PIN", "error");
+      setTimeout(() => {
+        entered = "";
+        syncDots(false);
+      }, 450);
+      return;
+    }
+
+    // Show processing state
+    showModal(`
+      <div class="tx-result-box" style="padding:26px 10px;">
+        <div class="mini-spinner" style="width:34px;height:34px;border-width:3px;margin:0 auto 16px;"></div>
+        <h2 id="modalTitle">Verifying Transaction...</h2>
+        <p>Checking wallet balance and issuing your virtual card(s)</p>
+      </div>
+    `, "pinpad-dialog");
+
+    setTimeout(() => {
+      // Check simulated or actual browser offline network status
+      if (navigator.onLine === false) {
+        toast("Network error: Unable to reach PesniCom server", "warning");
+        showModal(`
+          <div class="tx-result-box">
+            <div class="tx-status-icon tx-status-icon--network">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+            </div>
+            <span class="tx-result-badge tx-result-badge--network">NETWORK ISSUE</span>
+            <h2 id="modalTitle">Connection Interrupted</h2>
+            <p>We could not verify your transaction due to a network issue. Your wallet was not debited.</p>
+            <div class="tx-result-actions">
+              <button type="button" class="primary-button" style="justify-content:center;background:#0a1628!important;color:#fff!important;" onclick="closePesniComModal()">Try Again</button>
+            </div>
+          </div>
+        `, "pinpad-dialog");
+        return;
+      }
+
+      const currentWallet = getWalletBalance();
+      if (currentWallet < grandTotal) {
+        const shortfall = grandTotal - currentWallet;
+        toast("Insufficient wallet balance for this purchase", "error");
+        showModal(`
+          <div class="tx-result-box">
+            <div class="tx-status-icon tx-status-icon--failed">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+            </div>
+            <span class="tx-result-badge tx-result-badge--failed">INSUFFICIENT FUNDS</span>
+            <h2 id="modalTitle">Transaction Declined</h2>
+            <p>Your PesniCom wallet balance is insufficient to complete this card purchase.</p>
+            <div class="tx-receipt-card">
+              <div><span>Required Total</span><strong>${money(grandTotal)}</strong></div>
+              <div><span>Wallet Balance</span><strong>${money(currentWallet)}</strong></div>
+              <div><span>Shortfall</span><strong style="color:#b91c1c;">${money(shortfall)}</strong></div>
+            </div>
+            <div class="tx-result-actions">
+              <a class="primary-button" href="profile.html" style="justify-content:center;background:#0a1628!important;color:#fff!important;">Fund Wallet via Bank Account</a>
+              <button type="button" class="secondary-button" onclick="closePesniComModal()">Close</button>
+            </div>
+          </div>
+        `, "pinpad-dialog");
+        return;
+      }
+
+      // Debit independent wallet balance and issue cards
+      const remainingWallet = setWalletBalance(currentWallet - grandTotal);
+      const cards = getCards();
+      const activity = getActivity();
+      const issuedCount = countCart(cart);
+
+      cart.forEach(item => {
+        for (let i = 0; i < item.qty; i++) {
+          const card = makeCard(item);
+          cards.push(card);
+          activity.unshift({
+            id: `act_${Date.now()}_${Math.random()}`,
+            type: "purchase",
+            title: `${card.name} card purchased`,
+            description: `${card.network} · Card ending ${card.number.slice(-4)}`,
+            amount: card.value + card.fee,
+            status: "success",
+            createdAt: new Date().toISOString(),
+            cardId: card.id
+          });
+        }
+      });
+
+      write("pesnicomOwnedCards", cards);
+      saveActivity(activity);
+      write("pesnicomCart", []);
+      updateBadges();
+      renderCart();
+
+      toast("Transaction successful! Virtual card issued.", "success");
+      showModal(`
+        <div class="tx-result-box">
+          <div class="tx-status-icon tx-status-icon--success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <span class="tx-result-badge tx-result-badge--success">PAYMENT SUCCESSFUL</span>
+          <h2 id="modalTitle">Card Purchase Approved</h2>
+          <p>${issuedCount} virtual prepaid card${issuedCount === 1 ? " has" : "s have"} been issued to your Cards wallet.</p>
+          <div class="tx-receipt-card">
+            <div><span>Amount Paid</span><strong>${money(grandTotal)}</strong></div>
+            <div><span>New Wallet Balance</span><strong>${money(remainingWallet)}</strong></div>
+            <div><span>Reference</span><strong>PSC-${String(Date.now()).slice(-8)}</strong></div>
+          </div>
+          <div class="tx-result-actions">
+            <a class="primary-button" href="cards.html" style="justify-content:center;background:#0a1628!important;color:#fff!important;">View My Cards</a>
+            <button type="button" class="secondary-button" onclick="closePesniComModal()">Done</button>
+          </div>
+        </div>
+      `, "pinpad-dialog");
+    }, 650);
+  }
+
+  document.getElementById("pinpadGrid")?.addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (errEl) errEl.textContent = "";
+    const digit = btn.dataset.digit;
+    const action = btn.dataset.action;
+
+    if (digit !== undefined && entered.length < 4) {
+      entered += digit;
+      syncDots(false);
+      if (entered.length === 4) {
+        setTimeout(submitPin, 180);
+      }
+    } else if (action === "back") {
+      entered = entered.slice(0, -1);
+      syncDots(false);
+    } else if (action === "clear") {
+      entered = "";
+      syncDots(false);
+    }
+  });
 }
 
 function checkout() {
   const cart = getCart();
-  if (!cart.length) { toast("Your cart is empty"); return; }
-  if (!confirm(`Confirm purchase of ${countCart(cart)} card(s) for ${money(cart.reduce((s, x) => s + (x.value + x.fee) * x.qty, 0))}?`)) return;
-  const cards = getCards(), activity = getActivity();
-  cart.forEach(item => {
-    for (let i = 0; i < item.qty; i++) {
-      const card = makeCard(item);
-      cards.push(card);
-      activity.unshift({ id: `act_${Date.now()}_${Math.random()}`, type: "purchase", title: `${card.name} card purchased`, description: `${card.network} · Card ending ${card.number.slice(-4)}`, amount: card.value + card.fee, status: "success", createdAt: new Date().toISOString(), cardId: card.id });
-    }
+  if (!cart.length) {
+    toast("Your cart is empty", "warning");
+    return;
+  }
+  const grandTotal = cart.reduce((s, x) => s + (x.value + x.fee) * x.qty, 0);
+  openPinPadCheckout(cart, grandTotal);
+}
+
+/* --------------------------------------------------------------------------
+   Cards Page: 3D Flip Front & Back + Dual Credentials + Card Ledger
+   -------------------------------------------------------------------------- */
+function copyCardText(text, label) {
+  navigator.clipboard?.writeText(String(text)).then(() => {
+    toast(`${label} copied`, "success");
+  }).catch(() => {
+    toast(`${label}: ${text}`, "info");
   });
-  write("pesnicomOwnedCards", cards);
-  saveActivity(activity);
-  write("pesnicomCart", []);
-  updateBadges();
-  toast("Purchase complete. Your new card is ready.");
-  setTimeout(() => location.href = "cards.html", 700);
+}
+
+function flipOwnedCard(id) {
+  const shell = document.getElementById(`card-shell-${id}`);
+  const label = document.getElementById(`flip-label-${id}`);
+  if (!shell) return;
+  const flipped = shell.classList.toggle("is-flipped");
+  if (label) {
+    label.textContent = flipped ? "Show card front" : "Turn card to back";
+  }
 }
 
 function renderOwnedCards() {
   const target = document.getElementById("ownedCards");
   if (!target) return;
   const cards = getCards();
-  const total = cards.reduce((s, c) => s + Number(c.balance || 0), 0);
+  const total = cardsTotalBalance();
   const totalEl = document.getElementById("cardsWalletTotal");
   if (totalEl) totalEl.textContent = money(total);
   const countEl = document.getElementById("ownedCardCount");
   if (countEl) countEl.textContent = `${cards.length} active card${cards.length === 1 ? "" : "s"}`;
 
   if (!cards.length) {
-    target.innerHTML = `<div class="empty-state-card"><div class="empty-icon"></div><h3>No purchased cards yet</h3><p>Cards you successfully purchase from the PesniCom store will appear here with their card number, expiry date and balance.</p><a class="primary-button" href="index.html">Go to store</a></div>`;
+    target.innerHTML = `<div class="empty-state-card"><div class="empty-icon"></div><h3>No purchased cards yet</h3><p>Cards you successfully purchase from the PesniCom store will appear here with their value, network, and flip-side payment credentials.</p><a class="primary-button" href="index.html">Go to store</a></div>`;
   } else {
-    target.innerHTML = cards.map(c => `
-      <article class="owned-card">
-        <div class="owned-card-visual" style="background-image: url('${esc(c.image)}')">
-          <div class="owned-brand">pesnicom.</div>
-          <div class="owned-name">${esc(c.name)}</div>
-          <div class="owned-number" id="number-${c.id}">•••• •••• •••• ${c.number.slice(-4)}</div>
-          <div class="owned-bottom"><span>EXPIRES ${c.expiry}</span><strong>${money(c.balance)}</strong></div>
+    target.innerHTML = cards.map(c => {
+      const formattedPan = String(c.number || "").replace(/(.{4})/g, "$1 ").trim();
+      const cvv = c.cvv || "482";
+      const portalNum = c.portalNumber || `PCN-${String(c.number || "48291044").slice(-8, -4)}-${String(c.number || "48291044").slice(-4)}`;
+      const portalCode = c.portalSecurityCode || "739204";
+      const txList = Array.isArray(c.transactions) ? c.transactions : [];
+      const deductionsHTML = txList.length
+        ? txList.map(t => `<div class="card-ledger-row"><span>${esc(t.merchant)} · ${new Date(t.createdAt).toLocaleDateString()}</span><strong>−${money(t.amount)}</strong></div>`).join("")
+        : `<p class="card-ledger-empty">No deductions yet. Spending on gateways or PesniCom portal will be recorded here.</p>`;
+
+      return `
+      <article class="owned-card-shell" id="card-shell-${c.id}">
+        <div class="card-flip-scene">
+          <div class="card-flip-inner">
+            <!-- CARD FRONT -->
+            <div class="card-face card-face--front" style="background-image: url('${esc(c.image)}')">
+              <div class="card-front-top">
+                <div class="card-brand-lockup">
+                  <img src="assets/logo.svg" alt="PesniCom">
+                  <span class="card-brand-text">PesniCom</span>
+                </div>
+                <span class="card-virtual-pill">Virtual Card</span>
+              </div>
+
+              <div class="card-front-middle">
+                <div class="card-purpose-label">${esc(c.name)}</div>
+                <div class="card-value-display">${money(c.value ?? c.originalBalance ?? c.balance)}</div>
+              </div>
+
+              <div class="card-front-bottom">
+                <div class="card-expiry-block">
+                  <span>VALID THRU</span>
+                  <strong>${esc(c.expiry)}</strong>
+                </div>
+                <div class="card-network-corner">
+                  ${networkBadgeHTML(c.network || "VISA", true)}
+                </div>
+              </div>
+            </div>
+
+            <!-- CARD BACK -->
+            <div class="card-face card-face--back">
+              <div class="card-magstripe"></div>
+              <div class="card-back-body">
+                <div class="card-credential-block">
+                  <div class="card-credential-head">
+                    <span>Online Gateways (Paystack, Flutterwave, Amazon)</span>
+                    <button type="button" class="card-copy-mini" onclick="copyCardText('${esc(c.number)}', 'Card number')">Copy</button>
+                  </div>
+                  <div class="card-pan-row">
+                    <span class="card-pan-digits">${esc(formattedPan)}</span>
+                    <span class="card-sec-pills"><span>EXP <b>${esc(c.expiry)}</b></span><span>CVV <b>${esc(cvv)}</b></span></span>
+                  </div>
+                </div>
+
+                <div class="card-credential-block card-portal-block">
+                  <div class="card-credential-head">
+                    <span>PesniCom Nigeria Payment Portal</span>
+                    <button type="button" class="card-copy-mini" onclick="copyCardText('${esc(portalNum)}', 'Portal Card ID')">Copy</button>
+                  </div>
+                  <div class="card-pan-row">
+                    <span class="card-pan-digits">${esc(portalNum)}</span>
+                    <span class="card-sec-pills"><span>SEC CODE <b>${esc(portalCode)}</b></span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="owned-card-actions">
-          <button class="secondary-button" onclick="toggleCardNumber('${c.id}')"><span id="reveal-label-${c.id}">Show number</span></button>
-          <button class="info-button" aria-label="Card details" onclick="openOwnedCardInfo('${c.id}')"><span>Details</span></button>
+
+        <div class="card-flip-bar">
+          <button type="button" class="card-flip-btn" onclick="flipOwnedCard('${c.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></svg>
+            <span id="flip-label-${c.id}">Turn card to back</span>
+          </button>
+        </div>
+
+        <div class="card-ledger-panel">
+          <div class="card-ledger-top">
+            <span>Current Card Balance</span>
+            <strong>${money(c.balance)}</strong>
+          </div>
+          <div class="card-ledger-title">Card Deductions History</div>
+          <div class="card-ledger-list">${deductionsHTML}</div>
         </div>
       </article>
-    `).join("");
+    `;
+    }).join("");
   }
   icons();
   updateBadges();
 }
 
-function ensureModal() { let modal = document.getElementById("pesnicomModal"); if (!modal) { modal = document.createElement("div"); modal.id = "pesnicomModal"; modal.className = "pesnicom-modal"; modal.innerHTML = '<div class="modal-backdrop" onclick="closePesniComModal()"></div><section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" aria-label="Close details" onclick="closePesniComModal()"></button><div id="modalContent"></div></section>'; document.body.appendChild(modal); } return modal; }
-function showModal(html) { const modal = ensureModal(); document.getElementById("modalContent").innerHTML = html; modal.classList.add("open"); document.body.classList.add("modal-open"); icons(); }
-function closePesniComModal() { document.getElementById("pesnicomModal")?.classList.remove("open"); document.body.classList.remove("modal-open"); }
-function addFromModal(id, button) { addToCart(id, button); setTimeout(closePesniComModal, 1100); }
-function openOwnedCardInfo(id) { const c = getCards().find(x => x.id === id); if (!c) return; const deductions = c.transactions?.length ? c.transactions.map(t => `<div class="deduction-row"><span>${esc(t.merchant)} · ${new Date(t.createdAt).toLocaleDateString()}</span><strong>−${money(t.amount)}</strong></div>`).join("") : `<p class="muted-note">No deductions yet. Payments made with this card will appear here.</p>`; showModal(`<div class="modal-kicker">YOUR PESNICOM CARD</div><h2 id="modalTitle">${esc(c.name)}</h2><p class="modal-description">Your purchased prepaid card details and spending activity.</p><div class="modal-value-row"><span>Card number</span><strong class="modal-card-number">${c.number.replace(/(.{4})/g, "$1 ").trim()}</strong></div><div class="modal-value-row"><span>Expiry date</span><strong>${c.expiry}</strong></div><div class="modal-value-row"><span>Available balance</span><strong>${money(c.balance)}</strong></div><div class="modal-value-row"><span>Card status</span><strong>Active</strong></div><h3 class="modal-subheading">Card deductions</h3><div class="modal-deductions">${deductions}</div>`); }
-function toggleCardNumber(id) { const c = getCards().find(x => x.id === id); if (!c) return; const el = document.getElementById(`number-${id}`), label = document.getElementById(`reveal-label-${id}`), revealed = el.dataset.revealed !== "1"; el.textContent = revealed ? c.number.replace(/(.{4})/g, "$1 ").trim() : `•••• •••• •••• ${c.number.slice(-4)}`; el.dataset.revealed = revealed ? "1" : "0"; label.textContent = revealed ? "Hide number" : "Show number"; icons(); }
-
 function activityIconSVG(item) {
   if (item.status === "declined") {
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>`;
+  }
+  if (item.type === "fund") {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`;
   }
   if (item.type === "pos") {
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M7 15h4M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>`;
@@ -408,16 +875,19 @@ function renderActivity() {
   const history = getActivity().filter(a => a.status !== "pending");
   if (listEl) {
     listEl.innerHTML = history.length
-      ? history.map(a => `<div class="activity-item"><div class="activity-icon" aria-hidden="true">${activityIconSVG(a)}</div><div><strong>${esc(a.title)}</strong><span>${esc(a.description || "")} · ${new Date(a.createdAt).toLocaleString()}</span></div><div class="activity-amount ${a.type === "pos" ? "negative" : ""}">${a.status === "success" && a.type === "pos" ? "−" : a.status === "success" ? "+" : ""}${a.status === "declined" ? "—" : money(a.amount)}</div><span class="status-pill ${a.status}">${a.status}</span></div>`).join("")
-      : `<p class="muted-note">Confirmed payments and card purchases will be listed here.</p>`;
+      ? history.map(a => `<div class="activity-item"><div class="activity-icon" aria-hidden="true">${activityIconSVG(a)}</div><div><strong>${esc(a.title)}</strong><span>${esc(a.description || "")} · ${new Date(a.createdAt).toLocaleString()}</span></div><div class="activity-amount ${a.type === "pos" || a.type === "purchase" ? "negative" : ""}">${a.status === "success" && (a.type === "pos" || a.type === "purchase") ? "−" : a.status === "success" ? "+" : ""}${a.status === "declined" ? "—" : money(a.amount)}</div><span class="status-pill ${a.status}">${a.status}</span></div>`).join("")
+      : `<p class="muted-note">Confirmed payments, wallet deposits, and card purchases will be listed here.</p>`;
   }
   icons();
 }
 
-function simulatePosRequest() { const merchant = document.getElementById("posMerchant")?.value.trim(), dest = document.getElementById("posDestination")?.value.trim(), account = document.getElementById("posAccount")?.value.trim(), amount = Number(document.getElementById("posAmount")?.value), cardId = document.getElementById("posCard")?.value; const card = getCards().find(c => c.id === cardId); if (!merchant || !dest || !account || !Number.isFinite(amount) || amount <= 0 || !card) { toast("Complete the payment details and select a card"); return; } if (amount > card.balance) { toast("This card does not have enough balance"); return; } const activity = getActivity(); activity.unshift({ id: `pos_${Date.now()}`, type: "pos", title: `Payment to ${merchant}`, merchant, destinationName: dest, destinationAccount: account, cardId: card.id, cardLast4: card.number.slice(-4), amount, status: "pending", createdAt: new Date().toISOString() }); saveActivity(activity); document.getElementById("posRequestForm")?.reset(); renderActivity(); toast("Payment request created. Confirm it below."); }
-function resolvePayment(id, approved) { const activity = getActivity(), request = activity.find(a => a.id === id); if (!request || request.status !== "pending") return; if (!approved) { request.status = "declined"; request.title = `Payment declined · ${request.merchant}`; request.description = `Card ending ${request.cardLast4}`; saveActivity(activity); renderActivity(); toast("Payment request declined"); return; } const cards = getCards(), card = cards.find(c => c.id === request.cardId); if (!card || card.balance < request.amount) { toast("The selected card no longer has enough balance"); return; } card.balance -= request.amount; card.transactions = card.transactions || []; card.transactions.unshift({ merchant: request.merchant, amount: request.amount, createdAt: new Date().toISOString(), destination: request.destinationName }); request.status = "success"; request.title = `Payment to ${request.merchant}`; request.description = `Paid from card ending ${request.cardLast4} to ${request.destinationName}`; request.completedAt = new Date().toISOString(); write("pesnicomOwnedCards", cards); saveActivity(activity); renderActivity(); updateBadges(); toast("Payment confirmed. Card and wallet balances updated."); }
+function simulatePosRequest() { const merchant = document.getElementById("posMerchant")?.value.trim(), dest = document.getElementById("posDestination")?.value.trim(), account = document.getElementById("posAccount")?.value.trim(), amount = Number(document.getElementById("posAmount")?.value), cardId = document.getElementById("posCard")?.value; const card = getCards().find(c => c.id === cardId); if (!merchant || !dest || !account || !Number.isFinite(amount) || amount <= 0 || !card) { toast("Complete the payment details and select a card", "warning"); return; } if (amount > card.balance) { toast("This card does not have enough balance", "error"); return; } const activity = getActivity(); activity.unshift({ id: `pos_${Date.now()}`, type: "pos", title: `Payment to ${merchant}`, merchant, destinationName: dest, destinationAccount: account, cardId: card.id, cardLast4: card.number.slice(-4), amount, status: "pending", createdAt: new Date().toISOString() }); saveActivity(activity); document.getElementById("posRequestForm")?.reset(); renderActivity(); toast("Payment request created. Confirm it below.", "info"); }
+function resolvePayment(id, approved) { const activity = getActivity(), request = activity.find(a => a.id === id); if (!request || request.status !== "pending") return; if (!approved) { request.status = "declined"; request.title = `Payment declined · ${request.merchant}`; request.description = `Card ending ${request.cardLast4}`; saveActivity(activity); renderActivity(); toast("Payment request declined", "warning"); return; } const cards = getCards(), card = cards.find(c => c.id === request.cardId); if (!card || card.balance < request.amount) { toast("The selected card no longer has enough balance", "error"); return; } card.balance -= request.amount; card.transactions = card.transactions || []; card.transactions.unshift({ merchant: request.merchant, amount: request.amount, createdAt: new Date().toISOString(), destination: request.destinationName }); request.status = "success"; request.title = `Payment to ${request.merchant}`; request.description = `Paid from card ending ${request.cardLast4} to ${request.destinationName}`; request.completedAt = new Date().toISOString(); write("pesnicomOwnedCards", cards); saveActivity(activity); renderActivity(); updateBadges(); toast("Payment confirmed. Card balance updated.", "success"); }
 function setupPosForm() { const select = document.getElementById("posCard"); if (!select) return; const cards = getCards(); select.innerHTML = cards.length ? cards.map(c => `<option value="${c.id}">${esc(c.name)} · •••• ${c.number.slice(-4)} · ${money(c.balance)}</option>`).join("") : `<option value="">Purchase a card first</option>`; select.disabled = !cards.length; document.getElementById("sendPosRequest")?.addEventListener("click", simulatePosRequest); }
 
+/* --------------------------------------------------------------------------
+   Profile Page: Virtual Bank Account Funding & 4-Digit PIN Setup
+   -------------------------------------------------------------------------- */
 function renderProfile() {
   const session = getSession();
   const img = document.getElementById("profilePhoto");
@@ -433,31 +903,128 @@ function renderProfile() {
     if (rowName && rowName[0]) rowName[0].textContent = session.name || "Alex Morgan";
     if (rowName && rowName[1]) rowName[1].textContent = session.email || "alex.morgan@example.com";
   }
+
+  // Render user's dedicated bank account for wallet funding
+  const acct = getUserBankAccount();
+  const bankNameEl = document.getElementById("userBankName");
+  const acctNumEl = document.getElementById("userAccountNumber");
+  const acctNameEl = document.getElementById("userAccountName");
+  if (bankNameEl) bankNameEl.textContent = acct.bankName;
+  if (acctNumEl) acctNumEl.textContent = acct.accountNumber;
+  if (acctNameEl) acctNameEl.textContent = acct.accountName;
+
+  document.getElementById("copyAcctBtn")?.addEventListener("click", () => {
+    copyCardText(acct.accountNumber, "Account number");
+  });
+
+  // Receive bank transfer to fund independent wallet balance
+  document.getElementById("simulateTransferBtn")?.addEventListener("click", () => {
+    const amtInput = document.getElementById("fundAmountInput");
+    const amount = Number(amtInput?.value);
+    if (!Number.isFinite(amount) || amount < 100) {
+      toast("Enter a valid transfer amount (minimum ₦100)", "warning");
+      return;
+    }
+    const newBal = setWalletBalance(getWalletBalance() + amount);
+    const activity = getActivity();
+    activity.unshift({
+      id: `fund_${Date.now()}`,
+      type: "fund",
+      title: "Wallet funded via bank transfer",
+      description: `Credited to ${acct.accountNumber} (${acct.bankName})`,
+      amount,
+      status: "success",
+      createdAt: new Date().toISOString()
+    });
+    saveActivity(activity);
+    toast(`${money(amount)} received! Wallet balance: ${money(newBal)}`, "success");
+  });
+
+  // 4-Digit Transaction PIN setup / change
+  function refreshPinStatus() {
+    const existingPin = getUserPin();
+    const badge = document.getElementById("pinStatusBadge");
+    const title = document.getElementById("pinSectionTitle");
+    const currentField = document.getElementById("currentPinField");
+    const saveBtn = document.getElementById("savePinBtn");
+    if (existingPin) {
+      if (badge) { badge.textContent = "PIN Active"; badge.classList.add("is-set"); }
+      if (title) title.textContent = "Change 4-Digit PIN";
+      if (currentField) currentField.style.display = "grid";
+      if (saveBtn) saveBtn.textContent = "Update Transaction PIN";
+    } else {
+      if (badge) { badge.textContent = "Not Set"; badge.classList.remove("is-set"); }
+      if (title) title.textContent = "Set 4-Digit Transaction PIN";
+      if (currentField) currentField.style.display = "none";
+      if (saveBtn) saveBtn.textContent = "Save Transaction PIN";
+    }
+  }
+  refreshPinStatus();
+
+  document.getElementById("pinSetupForm")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const existingPin = getUserPin();
+    const currentVal = document.getElementById("currentPinInput")?.value.trim() || "";
+    const newVal = document.getElementById("newPinInput")?.value.trim() || "";
+    const confirmVal = document.getElementById("confirmPinInput")?.value.trim() || "";
+
+    if (existingPin && currentVal !== existingPin) {
+      toast("Current 4-digit PIN is incorrect", "error");
+      return;
+    }
+    if (!/^\d{4}$/.test(newVal)) {
+      toast("PIN must be exactly 4 digits", "warning");
+      return;
+    }
+    if (newVal !== confirmVal) {
+      toast("New PIN and confirmation do not match", "error");
+      return;
+    }
+    setUserPin(newVal);
+    e.target.reset();
+    refreshPinStatus();
+    toast("4-digit transaction PIN saved securely", "success");
+  });
+
   input?.addEventListener("change", () => {
     const file = input.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) { toast("Choose an image file"); return; }
+    if (!file.type.startsWith("image/")) { toast("Choose an image file", "warning"); return; }
     const reader = new FileReader();
     reader.onload = () => {
       localStorage.setItem("pesnicomProfilePhoto", reader.result);
       document.querySelectorAll(".avatar, .profile-photo").forEach(el => { el.src = reader.result; });
-      toast("Profile picture updated");
+      toast("Profile picture updated", "success");
     };
     reader.readAsDataURL(file);
   });
+
   document.getElementById("logoutButton")?.addEventListener("click", () => {
-    if (confirm("Log out of this demo session?")) { clearSession(); toast("You are signed out."); setTimeout(() => { location.href = "login.html"; }, 600); }
+    if (confirm("Log out of this demo session?")) { clearSession(); toast("You are signed out.", "info"); setTimeout(() => { location.href = "login.html"; }, 600); }
   });
+
   document.getElementById("deleteAccountButton")?.addEventListener("click", () => {
-    if (confirm("Delete this demo account and permanently clear its local cards, activity, cart and profile data from this browser?")) {
-      ["pesnicomCart", "pesnicomOwnedCards", "pesnicomActivity", "pesnicomProfilePhoto", "pesnicomSession"].forEach(k => localStorage.removeItem(k));
-      toast("Demo account data cleared");
+    if (confirm("Delete this demo account and permanently clear its local cards, activity, cart, wallet and profile data from this browser?")) {
+      ["pesnicomCart", "pesnicomOwnedCards", "pesnicomActivity", "pesnicomProfilePhoto", "pesnicomSession", "pesnicomWalletBalance", "pesnicomUserPin", "pesnicomVirtualAccount"].forEach(k => localStorage.removeItem(k));
+      toast("Demo account data cleared", "info");
       setTimeout(() => { location.href = "login.html"; }, 800);
     }
   });
 }
 
-function setupWalletToggle() { const btn = document.getElementById("walletToggle"), amount = document.getElementById("walletAmount"); if (!btn || !amount) return; let hidden = false; const render = () => { amount.textContent = hidden ? "••••••••" : money(walletBalance()); btn.innerHTML = `<img class="nav-icon" src="assets/icons/${hidden ? "eye-off" : "eye"}.svg" alt="">`; btn.setAttribute("aria-label", hidden ? "Show wallet balance" : "Hide wallet balance"); }; btn.addEventListener("click", () => { hidden = !hidden; render(); }); render(); }
+function setupWalletToggle() {
+  const btn = document.getElementById("walletToggle"), amount = document.getElementById("walletAmount");
+  if (!btn || !amount) return;
+  let hidden = false;
+  const render = () => {
+    amount.dataset.hidden = hidden ? "1" : "0";
+    amount.textContent = hidden ? "••••••••" : money(getWalletBalance());
+    btn.innerHTML = `<img class="nav-icon" src="assets/icons/${hidden ? "eye-off" : "eye"}.svg" alt="">`;
+    btn.setAttribute("aria-label", hidden ? "Show wallet balance" : "Hide wallet balance");
+  };
+  btn.addEventListener("click", () => { hidden = !hidden; render(); });
+  render();
+}
 
 function updateWelcomeGreeting() {
   const heading = document.getElementById("welcomeGreeting");
