@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Set Transaction PIN — PesniCom</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Satisfy&amp;display=swap" rel="stylesheet"/>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="styles.css" rel="stylesheet"/>
+</head>
+<body>
+<div aria-label="Loading" class="page-preloader">
+  <div class="preloader-box">
+    <div class="preloader-ring" aria-hidden="true"></div>
+    <div class="preloader-circle"><img alt="PesniCom" src="assets/logo.svg"/></div>
+  </div>
+</div>
+<header class="topbar">
+  <div class="top-left"><div class="menu-wrap">
+    <button aria-expanded="false" aria-label="Menu" class="icon-button desktop-menu-button" id="menuToggle"><img alt="" class="nav-icon" src="assets/icons/menu.svg"/></button>
+    <nav class="menu-panel" id="menuPanel">
+      <a href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a>
+      <a href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a>
+      <a href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a>
+      <a href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a>
+    </nav>
+  </div></div>
+  <a class="brand" href="index.html">
+    <img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/>
+    <span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span>
+  </a>
+  <div class="top-right"><a class="icon-button" href="cart.html"><img alt="" class="nav-icon" src="assets/icons/bag.svg"/><span class="bag-count" data-cart-count="">0</span></a></div>
+</header>
+<nav class="bottom-nav">
+  <a class="nav-item" href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a>
+  <a class="nav-item" href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a>
+  <a class="nav-item" href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a>
+  <a class="nav-item active" href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a>
+</nav>
+<div class="toast" id="toast"></div>
+<main class="page">
+  <div class="pin-page-card">
+    <h1 id="pinPageTitle">Set Transaction PIN</h1>
+    <p id="pinPageSub">Create a 4-digit PIN required for every prepaid card purchase. Keep it private.</p>
+    <form id="pinSetForm" class="auth-form-v2" style="text-align:left">
+      <div class="field" id="currentPinWrap" style="display:none">
+        <label>Current 4-digit PIN</label>
+        <input id="currentPin" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="••••" type="password" autocomplete="off"/>
+      </div>
+      <div class="field">
+        <label>New 4-digit PIN</label>
+        <input id="newPin" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="Enter 4 digits" required type="password" autocomplete="off"/>
+      </div>
+      <div class="field">
+        <label>Confirm PIN</label>
+        <input id="confirmPin" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="Re-enter PIN" required type="password" autocomplete="off"/>
+      </div>
+      <button type="submit" class="auth-submit-v2" id="savePinBtn">Save Transaction PIN</button>
+    </form>
+    <p class="auth-footer-links" style="margin-top:18px"><a href="profile.html">← Back to Profile</a></p>
+  </div>
+</main>
+<footer class="site-footer"><div class="footer-line"></div><div class="footer-content"><div class="footer-links"><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></div><p>© 2026 Pesnicom. All rights reserved.</p></div></footer>
+<script src="products.js"></script>
+<script src="app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const existing = localStorage.getItem("pesnicomUserPin") || "";
+  if (existing) {
+    document.getElementById("pinPageTitle").textContent = "Change Transaction PIN";
+    document.getElementById("pinPageSub").textContent = "Enter your current PIN, then choose a new 4-digit PIN.";
+    document.getElementById("currentPinWrap").style.display = "block";
+    document.getElementById("savePinBtn").textContent = "Update Transaction PIN";
+  }
+  document.getElementById("pinSetForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const cur = document.getElementById("currentPin")?.value.trim() || "";
+    const neu = document.getElementById("newPin").value.trim();
+    const conf = document.getElementById("confirmPin").value.trim();
+    if (existing && cur !== existing) {
+      toast("Current PIN is incorrect", "error");
+      return;
+    }
+    if (!/^\d{4}$/.test(neu)) {
+      toast("PIN must be exactly 4 digits", "warning");
+      return;
+    }
+    if (neu !== conf) {
+      toast("PINs do not match", "error");
+      return;
+    }
+    localStorage.setItem("pesnicomUserPin", neu);
+    toast("Transaction PIN saved securely", "success");
+    setTimeout(() => location.href = "profile.html", 900);
+  });
+});
+</script>
+</body>
+</html>

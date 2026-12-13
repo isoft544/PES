@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="PesniCom">
-  <rect width="48" height="48" rx="12" fill="#ffffff"/>
   <defs>
     <linearGradient id="pcBack" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0a1f45"/>
@@ -20,13 +19,11 @@
       <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <!-- back dark -->
   <g transform="translate(12 8) rotate(8 15 11)">
     <rect width="30" height="22" rx="4.5" fill="url(#pcBack)"/>
     <rect x="4" y="5.5" width="10" height="8" rx="1.4" fill="#1e4570"/>
     <path d="M4 8h10M4 10h10M9 5.5v8" stroke="#0d2a4a" stroke-width="0.6" opacity="0.75"/>
   </g>
-  <!-- front bright -->
   <g transform="translate(5 13) rotate(-5 15 11)">
     <rect width="30" height="22" rx="4.5" fill="url(#pcFront)"/>
     <rect x="4" y="5.5" width="10.5" height="8.5" rx="1.5" fill="url(#pcChip)"/>

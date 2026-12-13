@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
@@ -7,166 +6,289 @@
 <title>Create account — PesniCom</title>
 <link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&amp;family=Merriweather:wght@800&amp;display=swap" rel="stylesheet"/>
-
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Satisfy&amp;display=swap" rel="stylesheet"/>
 <link href="styles.css" rel="stylesheet"/>
 </head>
 <body>
 <div aria-label="Loading" class="page-preloader">
-<img alt="Pesnicom" class="preloader-logo" src="assets/logo.svg"/>
+  <div class="preloader-box">
+    <div class="preloader-ring" aria-hidden="true"></div>
+    <div class="preloader-circle"><img alt="PesniCom" src="assets/logo.svg"/></div>
+  </div>
 </div>
-<div class="auth-page">
-<aside class="auth-visual">
-<div class="auth-visual-inner">
-<a class="auth-brand" href="index.html"><img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/><span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span></a>
-<div class="auth-headline">
-<h1>Give every spend its own card.</h1>
-<p>Create a free account to shop prepaid cards, track balances, and pay with confidence.</p>
-</div>
-<div class="auth-points">
-<div class="auth-point">
-<div class="auth-point-icon"></div>
-<span>Wallet and cards in one clean view</span>
-</div>
-<div class="auth-point">
-<div class="auth-point-icon"></div>
-<span>You control every payment confirmation</span>
-</div>
-<div class="auth-point">
-<div class="auth-point-icon"><svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-8.5C.5 9 2.5 5 6.5 5c2 0 3.5 1.2 4.5 2.5C12 6.2 13.5 5 15.5 5c4 0 6 4 4 7.5C19 16.5 12 21 12 21z"></path></svg></div>
-<span>Built for everyday Nigerian spending</span>
-</div>
-</div>
-</div>
-<p style="position:relative;z-index:1;font-size:11px;color:#8a8e84;margin:0">
-        © 2026 Pesnicom. Demo front-end only.
-      </p>
-</aside>
-<main class="auth-panel">
-<div class="auth-card">
-<h2>Create account</h2>
-<p class="auth-sub">A few details and you are ready to explore cards.</p>
-<div class="auth-error" id="authError" role="alert"></div>
-<form class="auth-form" id="signupForm" novalidate="">
-<label>
-            Full name
-            <input autocomplete="name" id="fullName" name="fullName" placeholder="Alex Morgan" required="" type="text"/>
-</label>
-<label>
-            Email address
-            <input autocomplete="email" id="email" name="email" placeholder="you@example.com" required="" type="email"/>
-</label>
-<label>
-            Password
-            <input autocomplete="new-password" id="password" minlength="8" name="password" placeholder="At least 8 characters" required="" type="password"/>
-</label>
-<label>
-            Confirm password
-            <input autocomplete="new-password" id="confirm" minlength="8" name="confirm" placeholder="Repeat your password" required="" type="password"/>
-</label>
-<label class="auth-checkbox">
-<input id="terms" name="terms" required="" type="checkbox"/>
-            I agree to the Terms of Service and Privacy Policy
-          </label>
-<button class="auth-submit" id="signupSubmit" type="submit">
-            Create account
-          </button>
-</form>
-<div class="auth-divider">or</div>
-<button class="auth-alt" id="demoSignup" type="button">
-<svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.5 5.5l2.5 2.5M16 16l2.5 2.5M18.5 5.5 16 8M8 16l-2.5 2.5"></path></svg>
-          Continue with demo account
-        </button>
-<p class="auth-footer">
-          Already have an account?
-          <a href="login.html">Sign in</a>
-</p>
-<p class="auth-legal">
-          This is a front-end demo. No real account is created and nothing is sent to a server.
-        </p>
-</div>
-</main>
+<div class="auth-page-v2">
+  <div class="auth-watermark" aria-hidden="true"></div>
+  <div class="auth-topbar">
+    <a class="auth-top-brand" href="index.html">
+      <img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/>
+      <span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span>
+    </a>
+    <span class="auth-top-right">Pay with PesniCom</span>
+  </div>
+  <div class="auth-body">
+    <div class="auth-card-v2">
+      <h1>Open your wallet</h1>
+      <p class="auth-sub">Three short steps. Email is confirmed first — phone &amp; NIN later in Profile.</p>
+
+      <ol class="auth-roadmap" id="authRoadmap">
+        <li class="auth-roadmap-step is-active" data-step="1">
+          <div class="auth-step-rail"><div class="auth-step-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div></div>
+          <div class="auth-step-body">
+            <strong>Your legal name</strong>
+            <span>Surname, middle name &amp; first name as on your ID</span>
+          </div>
+        </li>
+        <li class="auth-roadmap-step" data-step="2">
+          <div class="auth-step-rail"><div class="auth-step-circle">2</div></div>
+          <div class="auth-step-body">
+            <strong>Secure credentials</strong>
+            <span>Email, strong password &amp; terms</span>
+          </div>
+        </li>
+        <li class="auth-roadmap-step" data-step="3">
+          <div class="auth-step-rail"><div class="auth-step-circle">3</div></div>
+          <div class="auth-step-body">
+            <strong>Verify email</strong>
+            <span>OTP sent to confirm ownership</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="auth-error-v2" id="authError" role="alert"></div>
+
+      <form class="auth-form-v2 auth-form-panel" id="namesForm">
+        <div class="name-grid">
+          <div class="field">
+            <label>Surname</label>
+            <input id="surname" required placeholder="Surname" autocomplete="family-name"/>
+          </div>
+          <div class="field">
+            <label>Middle name</label>
+            <input id="middleName" placeholder="Optional" autocomplete="additional-name"/>
+          </div>
+          <div class="field">
+            <label>First name</label>
+            <input id="firstName" required placeholder="First name" autocomplete="given-name"/>
+          </div>
+        </div>
+        <button type="submit" class="auth-submit-v2">Continue</button>
+      </form>
+
+      <form class="auth-form-v2 auth-form-panel" id="credentialsForm" style="display:none">
+        <div class="field auth-icon-field">
+          <label>Email address</label>
+          <span class="field-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg></span>
+          <input id="email" type="email" required placeholder="you@example.com" autocomplete="email"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="password-wrap">
+            <input id="password" type="password" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password"/>
+            <button type="button" class="password-toggle" id="togglePwd" aria-label="Show password">
+              <img src="assets/icons/eye.svg" alt="" id="pwdIcon"/>
+            </button>
+          </div>
+          <div class="password-strength">
+            <div class="strength-bar"><div class="strength-bar-fill" id="strengthFill"></div></div>
+            <div class="strength-rules" id="strengthRules">
+              <span data-rule="len">8+ chars</span>
+              <span data-rule="upper">Uppercase</span>
+              <span data-rule="num">Number</span>
+              <span data-rule="special">Special</span>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Confirm password</label>
+          <input id="confirm" type="password" required minlength="8" placeholder="Repeat password" autocomplete="new-password"/>
+        </div>
+        <label class="auth-checkbox-v2">
+          <input id="terms" type="checkbox" required/>
+          <span>I agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a></span>
+        </label>
+        <button type="submit" class="auth-submit-v2">Create account</button>
+      </form>
+
+      <div id="otpStep" class="auth-form-panel" style="display:none">
+        <p class="auth-sub" style="margin-top:0">We just sent a 6-digit code to <span class="otp-masked-email" id="otpMasked"></span></p>
+        <div class="timer-note" id="otpTimerNote" style="display:none"></div>
+        <div class="otp-inputs" id="otpInputs">
+          <input maxlength="1" inputmode="numeric"/><input maxlength="1" inputmode="numeric"/><input maxlength="1" inputmode="numeric"/>
+          <input maxlength="1" inputmode="numeric"/><input maxlength="1" inputmode="numeric"/><input maxlength="1" inputmode="numeric"/>
+        </div>
+        <button type="button" class="auth-submit-v2" id="verifyOtpBtn">Verify email &amp; enter app</button>
+        <p class="auth-footer-links"><a href="#" id="resendOtp">Resend code</a></p>
+      </div>
+
+      <p class="auth-footer-links">Already have an account? <a href="login.html">Sign in</a></p>
+      <p class="auth-legal-v2">This is a front-end demo. No real account is created.</p>
+    </div>
+  </div>
+  <div class="auth-site-footer">
+    <a href="terms.html">Terms of Service</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <p style="margin:10px 0 0">© 2026 Pesnicom. All rights reserved.</p>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 <script src="products.js"></script>
 <script src="app.js"></script>
 <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      if (window.lucide) lucide.createIcons();
+document.addEventListener("DOMContentLoaded", () => {
+  const err = document.getElementById("authError");
+  let fullName = "", email = "";
+  let otpAttempts = Number(sessionStorage.getItem("pesnicomSignupOtpAttempts") || 0);
+  let otpLockUntil = Number(sessionStorage.getItem("pesnicomSignupOtpLockUntil") || 0);
+  let timerInterval = null;
 
-      const form = document.getElementById("signupForm");
-      const errorEl = document.getElementById("authError");
-      const submitBtn = document.getElementById("signupSubmit");
+  function showErr(msg) { err.textContent = msg; err.classList.add("show"); }
+  function clearErr() { err.textContent = ""; err.classList.remove("show"); }
 
-      function showError(msg) {
-        errorEl.textContent = msg;
-        errorEl.classList.add("show");
+  function setRoadmap(step) {
+    document.querySelectorAll(".auth-roadmap-step").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("is-active", n === step);
+      li.classList.toggle("is-done", n < step);
+      const circ = li.querySelector(".auth-step-circle");
+      if (n < step) {
+        circ.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>';
+      } else if (n === step && step === 1) {
+        circ.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+      } else if (n === step && step === 2) {
+        circ.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      } else if (n === step && step === 3) {
+        circ.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg>';
+      } else {
+        circ.textContent = String(n);
       }
-
-      function clearError() {
-        errorEl.textContent = "";
-        errorEl.classList.remove("show");
-      }
-
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        clearError();
-
-        const fullName = document.getElementById("fullName").value.trim();
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-        const confirm = document.getElementById("confirm").value;
-        const terms = document.getElementById("terms").checked;
-
-        if (!fullName || fullName.length < 2) {
-          showError("Enter your full name.");
-          return;
-        }
-        if (!email || !email.includes("@")) {
-          showError("Enter a valid email address.");
-          return;
-        }
-        if (!password || password.length < 8) {
-          showError("Password must be at least 8 characters.");
-          return;
-        }
-        if (password !== confirm) {
-          showError("Passwords do not match.");
-          return;
-        }
-        if (!terms) {
-          showError("Please accept the Terms to continue.");
-          return;
-        }
-
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Creating account…";
-
-        setTimeout(() => {
-          const session = {
-            email,
-            name: fullName,
-            signedInAt: new Date().toISOString(),
-            demo: true
-          };
-          localStorage.setItem("pesnicomSession", JSON.stringify(session));
-          sessionStorage.removeItem("pesnicomLoggedOut");
-          window.location.href = "index.html";
-        }, 800);
-      });
-
-      document.getElementById("demoSignup").addEventListener("click", () => {
-        const session = {
-          email: "alex.morgan@example.com",
-          name: "Alex Morgan",
-          signedInAt: new Date().toISOString(),
-          demo: true
-        };
-        localStorage.setItem("pesnicomSession", JSON.stringify(session));
-        sessionStorage.removeItem("pesnicomLoggedOut");
-        window.location.href = "index.html";
-      });
     });
-  </script>
+  }
+
+  function formatRemain(ms) {
+    if (ms <= 0) return "0s";
+    const total = Math.ceil(ms / 1000);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) return h + "h " + String(m).padStart(2,"0") + "m " + String(s).padStart(2,"0") + "s";
+    if (m > 0) return m + "m " + String(s).padStart(2,"0") + "s";
+    return s + "s";
+  }
+
+  function startLiveTimer(until) {
+    const noteEl = document.getElementById("otpTimerNote");
+    if (timerInterval) clearInterval(timerInterval);
+    function tick() {
+      const remain = until - Date.now();
+      if (remain <= 0) {
+        clearInterval(timerInterval); timerInterval = null;
+        noteEl.style.display = "none";
+        document.getElementById("verifyOtpBtn").disabled = false;
+        document.getElementById("resendOtp").style.pointerEvents = "";
+        document.getElementById("resendOtp").style.opacity = "1";
+        return;
+      }
+      noteEl.style.display = "block";
+      noteEl.innerHTML = 'Try again in <span class="live-timer">' + formatRemain(remain) + "</span>";
+      document.getElementById("verifyOtpBtn").disabled = true;
+      document.getElementById("resendOtp").style.pointerEvents = "none";
+      document.getElementById("resendOtp").style.opacity = "0.5";
+    }
+    tick();
+    timerInterval = setInterval(tick, 1000);
+  }
+
+  function nextCooldownMs(n) {
+    if (n <= 1) return 2 * 60 * 1000;
+    if (n === 2) return 5 * 60 * 1000;
+    return 12 * 60 * 60 * 1000;
+  }
+
+  setRoadmap(1);
+
+  document.getElementById("namesForm").addEventListener("submit", (e) => {
+    e.preventDefault(); clearErr();
+    const sur = document.getElementById("surname").value.trim();
+    const mid = document.getElementById("middleName").value.trim();
+    const first = document.getElementById("firstName").value.trim();
+    if (!sur || !first) { showErr("Surname and first name are required."); return; }
+    fullName = [first, mid, sur].filter(Boolean).join(" ");
+    document.getElementById("namesForm").style.display = "none";
+    document.getElementById("credentialsForm").style.display = "block";
+    setRoadmap(2);
+  });
+
+  const pwd = document.getElementById("password");
+  const fill = document.getElementById("strengthFill");
+  pwd.addEventListener("input", () => {
+    const v = pwd.value;
+    const rules = { len: v.length >= 8, upper: /[A-Z]/.test(v), num: /\d/.test(v), special: /[^A-Za-z0-9]/.test(v) };
+    document.querySelectorAll("#strengthRules span").forEach(s => s.classList.toggle("ok", rules[s.dataset.rule]));
+    const score = Object.values(rules).filter(Boolean).length;
+    fill.className = "strength-bar-fill " + (score <= 1 ? "weak" : score <= 3 ? "fair" : "strong");
+  });
+
+  document.getElementById("togglePwd").addEventListener("click", () => {
+    const icon = document.getElementById("pwdIcon");
+    if (pwd.type === "password") { pwd.type = "text"; icon.src = "assets/icons/eye-off.svg"; }
+    else { pwd.type = "password"; icon.src = "assets/icons/eye.svg"; }
+  });
+
+  document.getElementById("credentialsForm").addEventListener("submit", (e) => {
+    e.preventDefault(); clearErr();
+    email = document.getElementById("email").value.trim();
+    const password = pwd.value;
+    const confirm = document.getElementById("confirm").value;
+    const terms = document.getElementById("terms").checked;
+    if (!email || !email.includes("@")) { showErr("Enter a valid email address."); return; }
+    if (password.length < 8) { showErr("Password must be at least 8 characters."); return; }
+    if (!/[A-Z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+      showErr("Password needs uppercase, a number, and a special character."); return;
+    }
+    if (password !== confirm) { showErr("Passwords do not match."); return; }
+    if (!terms) { showErr("Please accept the Terms to continue."); return; }
+    document.getElementById("credentialsForm").style.display = "none";
+    document.getElementById("otpStep").style.display = "block";
+    document.getElementById("otpMasked").textContent = email.replace(/(.{1}).*(@.{1}).*(\..+)/, "$1****$2****$3");
+    setRoadmap(3);
+    if (otpLockUntil > Date.now()) startLiveTimer(otpLockUntil);
+  });
+
+  const otpIns = [...document.querySelectorAll("#otpInputs input")];
+  otpIns.forEach((inp, i) => {
+    inp.addEventListener("input", () => { if (inp.value && i < 5) otpIns[i+1].focus(); });
+    inp.addEventListener("keydown", (e) => { if (e.key === "Backspace" && !inp.value && i > 0) otpIns[i-1].focus(); });
+  });
+
+  document.getElementById("verifyOtpBtn").addEventListener("click", () => {
+    if (otpLockUntil > Date.now()) { showErr("Too many attempts. Please wait for the timer."); return; }
+    const code = otpIns.map(i => i.value).join("");
+    if (code.length !== 6) { showErr("Enter the 6-digit code."); return; }
+    const session = { email, name: fullName, signedInAt: new Date().toISOString(), demo: true };
+    localStorage.setItem("pesnicomSession", JSON.stringify(session));
+    sessionStorage.removeItem("pesnicomLoggedOut");
+    sessionStorage.removeItem("pesnicomSignupOtpAttempts");
+    sessionStorage.removeItem("pesnicomSignupOtpLockUntil");
+    window.location.href = "index.html";
+  });
+
+  document.getElementById("resendOtp").addEventListener("click", (e) => {
+    e.preventDefault();
+    if (otpLockUntil > Date.now()) return;
+    otpAttempts++;
+    sessionStorage.setItem("pesnicomSignupOtpAttempts", String(otpAttempts));
+    const cooldown = nextCooldownMs(otpAttempts);
+    otpLockUntil = Date.now() + cooldown;
+    sessionStorage.setItem("pesnicomSignupOtpLockUntil", String(otpLockUntil));
+    startLiveTimer(otpLockUntil);
+    if (otpAttempts >= 3) toast("Too many requests. Try again in 12 hours.", "warning");
+    else if (otpAttempts === 2) toast("Code resent. Wait 5 minutes before requesting again.", "info");
+    else toast("Code resent. Wait 2 minutes before requesting again.", "info");
+  });
+});
+</script>
 </body>
 </html>

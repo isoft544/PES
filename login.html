@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
@@ -7,166 +6,288 @@
 <title>Sign in — PesniCom</title>
 <link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&amp;family=Merriweather:wght@800&amp;display=swap" rel="stylesheet"/>
-
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Satisfy&amp;display=swap" rel="stylesheet"/>
 <link href="styles.css" rel="stylesheet"/>
 </head>
 <body>
 <div aria-label="Loading" class="page-preloader">
-<img alt="Pesnicom" class="preloader-logo" src="assets/logo.svg"/>
+  <div class="preloader-box">
+    <div class="preloader-ring" aria-hidden="true"></div>
+    <div class="preloader-circle"><img alt="PesniCom" src="assets/logo.svg"/></div>
+  </div>
 </div>
-<div class="auth-page">
-<aside class="auth-visual">
-<div class="auth-visual-inner">
-<a class="auth-brand" href="index.html"><img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/><span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span></a>
-<div class="auth-headline">
-<h1>Welcome back to simpler spending.</h1>
-<p>Sign in to manage your prepaid cards, wallet, and payments in one place.</p>
-</div>
-<div class="auth-points">
-<div class="auth-point">
-<div class="auth-point-icon"><svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3z"></path></svg></div>
-<span>Bank-grade protection on every session</span>
-</div>
-<div class="auth-point">
-<div class="auth-point-icon"><svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg></div>
-<span>Instant access to your cards and balance</span>
-</div>
-<div class="auth-point">
-<div class="auth-point-icon"></div>
-<span>One account for every spend category</span>
-</div>
-</div>
-</div>
-<p style="position:relative;z-index:1;font-size:11px;color:#8a8e84;margin:0">
-        © 2026 Pesnicom. Demo front-end only.
-      </p>
-</aside>
-<main class="auth-panel">
-<div class="auth-card">
-<h2>Sign in</h2>
-<p class="auth-sub">Enter your details to continue to your wallet.</p>
-<div class="auth-error" id="authError" role="alert"></div>
-<form class="auth-form" id="loginForm" novalidate="">
-<label>
-            Email address
-            <input autocomplete="email" id="email" name="email" placeholder="you@example.com" required="" type="email"/>
-</label>
-<label>
-            Password
-            <input autocomplete="current-password" id="password" minlength="6" name="password" placeholder="Enter your password" required="" type="password"/>
-</label>
-<div class="auth-row">
-<label class="auth-checkbox">
-<input id="remember" name="remember" type="checkbox"/>
-              Remember me
-            </label>
-<a href="#" id="forgotLink">Forgot password?</a>
-</div>
-<button class="auth-submit" id="loginSubmit" type="submit">
-            Sign in
-          </button>
-</form>
-<div class="auth-divider">or</div>
-<button class="auth-alt" id="demoLogin" type="button">
-<svg class="inline-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.5 5.5l2.5 2.5M16 16l2.5 2.5M18.5 5.5 16 8M8 16l-2.5 2.5"></path></svg>
-          Continue with demo account
-        </button>
-<p class="auth-footer">
-          New to Pesnicom?
-          <a href="signup.html">Create an account</a>
-</p>
-<p class="auth-legal">
-          By continuing you agree to our
-          <a href="terms.html">Terms</a> and
-          <a href="privacy.html">Privacy Policy</a>.
-          This is a front-end demo — no real accounts are created.
-        </p>
-</div>
-</main>
+<div class="auth-page-v2">
+  <div class="auth-watermark" aria-hidden="true"></div>
+  <div class="auth-topbar">
+    <a class="auth-top-brand" href="index.html">
+      <img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/>
+      <span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span>
+    </a>
+    <span class="auth-top-right">Pay with PesniCom</span>
+  </div>
+  <div class="auth-body">
+    <div class="auth-card-v2">
+      <h1>Welcome back</h1>
+      <p class="auth-sub">Secure access to your wallet, cards, and payments.</p>
+
+      <!-- Vertical connected roadmap -->
+      <ol class="auth-roadmap" id="authRoadmap">
+        <li class="auth-roadmap-step is-active" data-step="1">
+          <div class="auth-step-rail"><div class="auth-step-circle" id="circ1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div></div>
+          <div class="auth-step-body">
+            <strong>Identify yourself</strong>
+            <span>Email or phone linked to your PesniCom account</span>
+          </div>
+        </li>
+        <li class="auth-roadmap-step" data-step="2">
+          <div class="auth-step-rail"><div class="auth-step-circle" id="circ2">2</div></div>
+          <div class="auth-step-body">
+            <strong>Enter password</strong>
+            <span>Your private key to the wallet</span>
+          </div>
+        </li>
+        <li class="auth-roadmap-step" data-step="3">
+          <div class="auth-step-rail"><div class="auth-step-circle" id="circ3">3</div></div>
+          <div class="auth-step-body">
+            <strong>Confirm with OTP</strong>
+            <span>One-time code for this session</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="auth-error-v2" id="authError" role="alert"></div>
+
+      <!-- Step 1 -->
+      <div id="stepIdentity" class="auth-form-panel">
+        <form class="auth-form-v2" id="identityForm" novalidate>
+          <div class="field auth-icon-field">
+            <label>Email or phone</label>
+            <span class="field-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg></span>
+            <input id="loginId" name="loginId" placeholder="you@example.com or 0801…" required autocomplete="username"/>
+          </div>
+          <button type="submit" class="auth-submit-v2" id="continueBtn">Continue</button>
+        </form>
+        <p class="auth-footer-links">New to PesniCom? <a href="signup.html">Create an account</a></p>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="stepPassword" class="auth-form-panel" style="display:none">
+        <div class="auth-welcome-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          Welcome, <span id="welcomeSurname">there</span>
+        </div>
+        <form class="auth-form-v2" id="passwordForm" novalidate>
+          <div class="field">
+            <label>Password</label>
+            <div class="password-wrap">
+              <input id="password" name="password" type="password" placeholder="Enter your password" required minlength="6" autocomplete="current-password"/>
+              <button type="button" class="password-toggle" id="togglePwd" aria-label="Show password">
+                <img src="assets/icons/eye.svg" alt="" id="pwdIcon"/>
+              </button>
+            </div>
+          </div>
+          <p style="text-align:right;margin:0 0 12px"><a href="forgot-password.html" style="font-size:13px;font-weight:700;color:#1560d4;text-decoration:none">Forgot password?</a></p>
+          <button type="submit" class="auth-submit-v2" id="loginSubmit">Sign in</button>
+        </form>
+        <p class="auth-footer-links"><a href="#" id="backToId">← Use a different email or phone</a></p>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="stepOtp" class="auth-form-panel" style="display:none">
+        <p class="auth-sub" style="margin-top:0">We just sent a 6-digit code to <span class="otp-masked-email" id="otpMasked"></span></p>
+        <div class="timer-note" id="otpTimerNote" style="display:none"></div>
+        <div class="otp-inputs" id="otpInputs">
+          <input maxlength="1" inputmode="numeric" pattern="\d"/>
+          <input maxlength="1" inputmode="numeric" pattern="\d"/>
+          <input maxlength="1" inputmode="numeric" pattern="\d"/>
+          <input maxlength="1" inputmode="numeric" pattern="\d"/>
+          <input maxlength="1" inputmode="numeric" pattern="\d"/>
+          <input maxlength="1" inputmode="numeric" pattern="\d"/>
+        </div>
+        <button type="button" class="auth-submit-v2" id="verifyOtpBtn">Verify &amp; continue</button>
+        <p class="auth-footer-links"><a href="#" id="resendOtp">Resend code</a></p>
+      </div>
+
+      <p class="auth-legal-v2">By continuing you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. This is a front-end demo.</p>
+    </div>
+  </div>
+  <div class="auth-site-footer">
+    <a href="terms.html">Terms of Service</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <p style="margin:10px 0 0">© 2026 Pesnicom. All rights reserved.</p>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 <script src="products.js"></script>
 <script src="app.js"></script>
 <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      if (window.lucide) lucide.createIcons();
+document.addEventListener("DOMContentLoaded", () => {
+  const identityForm = document.getElementById("identityForm");
+  const passwordForm = document.getElementById("passwordForm");
+  const err1 = document.getElementById("authError");
+  let loginId = "";
+  let otpAttempts = Number(sessionStorage.getItem("pesnicomOtpAttempts") || 0);
+  let otpLockUntil = Number(sessionStorage.getItem("pesnicomOtpLockUntil") || 0);
+  let timerInterval = null;
 
-      const form = document.getElementById("loginForm");
-      const errorEl = document.getElementById("authError");
-      const submitBtn = document.getElementById("loginSubmit");
+  function showErr(msg) { err1.textContent = msg; err1.classList.add("show"); }
+  function clearErr() { err1.textContent = ""; err1.classList.remove("show"); }
 
-      function showError(msg) {
-        errorEl.textContent = msg;
-        errorEl.classList.add("show");
+  function setRoadmap(step) {
+    document.querySelectorAll(".auth-roadmap-step").forEach(li => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle("is-active", n === step);
+      li.classList.toggle("is-done", n < step);
+      const circ = li.querySelector(".auth-step-circle");
+      if (n < step) {
+        circ.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>';
+      } else if (n === step && step === 1) {
+        circ.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+      } else if (n === step && step === 2) {
+        circ.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      } else if (n === step && step === 3) {
+        circ.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+      } else {
+        circ.textContent = String(n);
       }
-
-      function clearError() {
-        errorEl.textContent = "";
-        errorEl.classList.remove("show");
-      }
-
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        clearError();
-
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-        const remember = document.getElementById("remember").checked;
-
-        if (!email || !email.includes("@")) {
-          showError("Enter a valid email address.");
-          return;
-        }
-        if (!password || password.length < 6) {
-          showError("Password must be at least 6 characters.");
-          return;
-        }
-
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Signing in…";
-
-        // Demo auth — replace with real API later
-        setTimeout(() => {
-          const session = {
-            email,
-            name: email.split("@")[0].replace(/[._]/g, " ") || "Alex",
-            signedInAt: new Date().toISOString(),
-            demo: true
-          };
-          localStorage.setItem("pesnicomSession", JSON.stringify(session));
-          if (remember) {
-            localStorage.setItem("pesnicomRemember", "1");
-          } else {
-            localStorage.removeItem("pesnicomRemember");
-          }
-          sessionStorage.removeItem("pesnicomLoggedOut");
-          window.location.href = "index.html";
-        }, 700);
-      });
-
-      document.getElementById("demoLogin").addEventListener("click", () => {
-        const session = {
-          email: "alex.morgan@example.com",
-          name: "Alex Morgan",
-          signedInAt: new Date().toISOString(),
-          demo: true
-        };
-        localStorage.setItem("pesnicomSession", JSON.stringify(session));
-        sessionStorage.removeItem("pesnicomLoggedOut");
-        window.location.href = "index.html";
-      });
-
-      document.getElementById("forgotLink").addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        if (toast) {
-          toast.textContent = "Password reset will connect to your auth provider.";
-          toast.classList.add("show");
-          setTimeout(() => toast.classList.remove("show"), 2400);
-        }
-      });
     });
-  </script>
+  }
+
+  function maskContact(v) {
+    if (v.includes("@")) return v.replace(/(.{1}).*(@.{1}).*(\..+)/, "$1****$2****$3");
+    return v.slice(0, 3) + "****" + v.slice(-2);
+  }
+
+  function formatRemain(ms) {
+    if (ms <= 0) return "0s";
+    const total = Math.ceil(ms / 1000);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) return h + "h " + String(m).padStart(2,"0") + "m " + String(s).padStart(2,"0") + "s";
+    if (m > 0) return m + "m " + String(s).padStart(2,"0") + "s";
+    return s + "s";
+  }
+
+  function startLiveTimer(until) {
+    const noteEl = document.getElementById("otpTimerNote");
+    if (timerInterval) clearInterval(timerInterval);
+    function tick() {
+      const remain = until - Date.now();
+      if (remain <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        noteEl.style.display = "none";
+        document.getElementById("verifyOtpBtn").disabled = false;
+        document.getElementById("resendOtp").style.pointerEvents = "";
+        document.getElementById("resendOtp").style.opacity = "1";
+        return;
+      }
+      noteEl.style.display = "block";
+      noteEl.innerHTML = 'Try again in <span class="live-timer">' + formatRemain(remain) + "</span>";
+      document.getElementById("verifyOtpBtn").disabled = true;
+      document.getElementById("resendOtp").style.pointerEvents = "none";
+      document.getElementById("resendOtp").style.opacity = "0.5";
+    }
+    tick();
+    timerInterval = setInterval(tick, 1000);
+  }
+
+  function nextCooldownMs(attemptCount) {
+    if (attemptCount <= 1) return 2 * 60 * 1000;
+    if (attemptCount === 2) return 5 * 60 * 1000;
+    return 12 * 60 * 60 * 1000;
+  }
+
+  function checkOtpLock() {
+    if (otpLockUntil > Date.now()) startLiveTimer(otpLockUntil);
+  }
+
+  setRoadmap(1);
+
+  identityForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    clearErr();
+    const val = document.getElementById("loginId").value.trim();
+    if (!val || (val.includes("@") ? val.indexOf("@") < 1 : val.length < 8)) {
+      showErr("Enter a valid email or phone number.");
+      return;
+    }
+    loginId = val;
+    const surname = val.includes("@") ? val.split("@")[0].split(/[._]/)[0] : "there";
+    document.getElementById("welcomeSurname").textContent = surname.charAt(0).toUpperCase() + surname.slice(1);
+    document.getElementById("stepIdentity").style.display = "none";
+    document.getElementById("stepPassword").style.display = "block";
+    setRoadmap(2);
+  });
+
+  document.getElementById("backToId").addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById("stepPassword").style.display = "none";
+    document.getElementById("stepIdentity").style.display = "block";
+    setRoadmap(1);
+  });
+
+  document.getElementById("togglePwd").addEventListener("click", () => {
+    const inp = document.getElementById("password");
+    const icon = document.getElementById("pwdIcon");
+    if (inp.type === "password") { inp.type = "text"; icon.src = "assets/icons/eye-off.svg"; }
+    else { inp.type = "password"; icon.src = "assets/icons/eye.svg"; }
+  });
+
+  passwordForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    clearErr();
+    const pwd = document.getElementById("password").value;
+    if (!pwd || pwd.length < 6) { showErr("Password must be at least 6 characters."); return; }
+    document.getElementById("otpMasked").textContent = maskContact(loginId);
+    document.getElementById("stepPassword").style.display = "none";
+    document.getElementById("stepOtp").style.display = "block";
+    setRoadmap(3);
+    checkOtpLock();
+  });
+
+  const otpIns = [...document.querySelectorAll("#otpInputs input")];
+  otpIns.forEach((inp, i) => {
+    inp.addEventListener("input", () => { if (inp.value && i < otpIns.length - 1) otpIns[i + 1].focus(); });
+    inp.addEventListener("keydown", (e) => { if (e.key === "Backspace" && !inp.value && i > 0) otpIns[i - 1].focus(); });
+  });
+
+  document.getElementById("verifyOtpBtn").addEventListener("click", () => {
+    clearErr();
+    if (otpLockUntil > Date.now()) { showErr("Too many attempts. Please wait for the timer."); return; }
+    const code = otpIns.map(i => i.value).join("");
+    if (code.length !== 6) { showErr("Enter the 6-digit code."); return; }
+    const session = {
+      email: loginId.includes("@") ? loginId : loginId + "@pesnicom.demo",
+      name: document.getElementById("welcomeSurname").textContent + " User",
+      signedInAt: new Date().toISOString(),
+      demo: true
+    };
+    localStorage.setItem("pesnicomSession", JSON.stringify(session));
+    sessionStorage.removeItem("pesnicomLoggedOut");
+    sessionStorage.removeItem("pesnicomOtpAttempts");
+    sessionStorage.removeItem("pesnicomOtpLockUntil");
+    window.location.href = "index.html";
+  });
+
+  document.getElementById("resendOtp").addEventListener("click", (e) => {
+    e.preventDefault();
+    if (otpLockUntil > Date.now()) return;
+    otpAttempts++;
+    sessionStorage.setItem("pesnicomOtpAttempts", String(otpAttempts));
+    const cooldown = nextCooldownMs(otpAttempts);
+    otpLockUntil = Date.now() + cooldown;
+    sessionStorage.setItem("pesnicomOtpLockUntil", String(otpLockUntil));
+    checkOtpLock();
+    if (otpAttempts >= 3) toast("Too many requests. Try again in 12 hours.", "warning");
+    else if (otpAttempts === 2) toast("Code resent. Wait 5 minutes before requesting again.", "info");
+    else toast("Code resent. Wait 2 minutes before requesting again.", "info");
+  });
+});
+</script>
 </body>
 </html>

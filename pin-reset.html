@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Reset PIN — PesniCom</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Satisfy&amp;display=swap" rel="stylesheet"/>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="styles.css" rel="stylesheet"/>
+</head>
+<body>
+<div aria-label="Loading" class="page-preloader">
+  <div class="preloader-box">
+    <div class="preloader-ring" aria-hidden="true"></div>
+    <div class="preloader-circle"><img alt="PesniCom" src="assets/logo.svg"/></div>
+  </div>
+</div>
+<header class="topbar">
+  <div class="top-left"><div class="menu-wrap">
+    <button aria-expanded="false" class="icon-button desktop-menu-button" id="menuToggle"><img alt="" class="nav-icon" src="assets/icons/menu.svg"/></button>
+    <nav class="menu-panel" id="menuPanel">
+      <a href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a>
+      <a href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a>
+      <a href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a>
+      <a href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a>
+    </nav>
+  </div></div>
+  <a class="brand" href="index.html">
+    <img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/>
+    <span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span>
+  </a>
+  <div class="top-right"><a class="icon-button" href="cart.html"><img alt="" class="nav-icon" src="assets/icons/bag.svg"/><span class="bag-count" data-cart-count="">0</span></a></div>
+</header>
+<nav class="bottom-nav">
+  <a class="nav-item" href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a>
+  <a class="nav-item" href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a>
+  <a class="nav-item" href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a>
+  <a class="nav-item active" href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a>
+</nav>
+<div class="toast" id="toast"></div>
+<main class="page">
+  <div class="pin-page-card">
+    <h1>Reset Transaction PIN</h1>
+    <p>We’ll send a secure link to the email on your account so you can set a new PIN.</p>
+    <div id="resetResult" style="display:none">
+      <div style="width:56px;height:56px;border-radius:50%;background:#dcfce7;color:#166534;display:grid;place-items:center;margin:0 auto 14px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <p style="font-size:14px;font-weight:700;color:#0a1628;margin-bottom:6px">Link sent</p>
+      <p style="font-size:13px;color:#64748b">We just sent a PIN reset link to <span class="otp-masked-email" id="maskedEmail"></span>. Check your inbox and follow the instructions.</p>
+    </div>
+    <button type="button" class="auth-submit-v2" id="sendResetBtn">Send reset link</button>
+    <p class="auth-footer-links" style="margin-top:18px"><a href="profile.html">← Back to Profile</a></p>
+  </div>
+</main>
+<footer class="site-footer"><div class="footer-line"></div><div class="footer-content"><div class="footer-links"><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></div><p>© 2026 Pesnicom. All rights reserved.</p></div></footer>
+<script src="products.js"></script>
+<script src="app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const session = (() => { try { return JSON.parse(localStorage.getItem("pesnicomSession")); } catch { return null; } })();
+  const email = session?.email || "alex.morgan@example.com";
+  const masked = email.replace(/(.{1}).*(@.{1}).*(\..+)/, "$1••••$2••••$3");
+  document.getElementById("sendResetBtn").addEventListener("click", () => {
+    document.getElementById("maskedEmail").textContent = masked;
+    document.getElementById("resetResult").style.display = "block";
+    document.getElementById("sendResetBtn").style.display = "none";
+    toast("PIN reset link sent", "success");
+  });
+});
+</script>
+</body>
+</html>

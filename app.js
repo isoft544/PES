@@ -499,6 +499,24 @@ function closePesniComModal() {
 }
 
 function openPinPadCheckout(cart, grandTotal) {
+  if (typeof isAccountLocked === "function" && isAccountLocked()) {
+    toast("Account locked. Contact customer service to unlock.", "error");
+    showModal(`
+      <div class="tx-result-box">
+        <div class="tx-status-icon tx-status-icon--failed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+        </div>
+        <span class="tx-result-badge tx-result-badge--failed">ACCOUNT LOCKED</span>
+        <h2 id="modalTitle">Account Temporarily Locked</h2>
+        <p>3 failed transaction PIN attempts. Please reach out to PesniCom customer service to unlock your account.</p>
+        <div class="tx-result-actions">
+          <button type="button" class="secondary-button" onclick="closePesniComModal()">Close</button>
+        </div>
+      </div>
+    `, "pinpad-dialog");
+    return;
+  }
+
   const savedPin = getUserPin();
   if (!savedPin) {
     toast("Set your 4-digit transaction PIN in Profile first", "warning");
@@ -574,14 +592,28 @@ function openPinPadCheckout(cart, grandTotal) {
   function submitPin() {
     if (entered !== savedPin) {
       syncDots(true);
-      if (errEl) errEl.textContent = "Incorrect 4-digit PIN. Please try again.";
+      const fails = (typeof recordPinFail === "function") ? recordPinFail() : 0;
+      if (typeof isAccountLocked === "function" && isAccountLocked()) {
+        closePesniComModal();
+        openPinPadCheckout(cart, grandTotal); // re-open will show lock screen
+        return;
+      }
+      const left = Math.max(0, 3 - fails);
+      if (errEl) errEl.textContent = left > 0
+        ? `Incorrect PIN. ${left} attempt${left === 1 ? "" : "s"} left before lock.`
+        : "Account locked. Contact customer service.";
       toast("Incorrect transaction PIN", "error");
       setTimeout(() => {
         entered = "";
         syncDots(false);
+        if (left <= 0) {
+          closePesniComModal();
+          openPinPadCheckout(cart, grandTotal);
+        }
       }, 450);
       return;
     }
+    if (typeof clearPinFails === "function") clearPinFails();
 
     // Show processing state
     showModal(`
@@ -755,7 +787,7 @@ function renderOwnedCards() {
   if (countEl) countEl.textContent = `${cards.length} active card${cards.length === 1 ? "" : "s"}`;
 
   if (!cards.length) {
-    target.innerHTML = `<div class="empty-state-card"><div class="empty-icon"></div><h3>No purchased cards yet</h3><p>Cards you successfully purchase from the PesniCom store will appear here with their value, network, and flip-side payment credentials.</p><a class="primary-button" href="index.html">Go to store</a></div>`;
+    target.innerHTML = `<div class="empty-state-card"><div class="empty-icon"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/></div><h3>No purchased cards yet</h3><p>Cards you successfully purchase from the PesniCom store will appear here. </p><a class="card-button" href="index.html">Go to store</a></div>`;
   } else {
     target.innerHTML = cards.map(c => {
       const formattedPan = String(c.number || "").replace(/(.{4})/g, "$1 ").trim();
@@ -888,6 +920,37 @@ function setupPosForm() { const select = document.getElementById("posCard"); if 
 /* --------------------------------------------------------------------------
    Profile Page: Virtual Bank Account Funding & 4-Digit PIN Setup
    -------------------------------------------------------------------------- */
+function maskEmail(email) {
+  if (!email || !email.includes("@")) return "••••@••••.com";
+  return email.replace(/(.{1}).*(@.{1}).*(\..+)/, "$1••••$2••••$3");
+}
+
+function isIdentityVerified() {
+  return !!(localStorage.getItem("pesnicomPhoneVerified") && localStorage.getItem("pesnicomNinVerified"));
+}
+
+function isAccountLocked() {
+  return localStorage.getItem("pesnicomAccountLocked") === "1";
+}
+
+function getPinFailCount() {
+  return Number(localStorage.getItem("pesnicomPinFailCount") || 0);
+}
+
+function recordPinFail() {
+  const n = getPinFailCount() + 1;
+  localStorage.setItem("pesnicomPinFailCount", String(n));
+  if (n >= 3) {
+    localStorage.setItem("pesnicomAccountLocked", "1");
+    toast("Account locked after 3 failed PIN attempts. Contact customer service.", "error");
+  }
+  return n;
+}
+
+function clearPinFails() {
+  localStorage.removeItem("pesnicomPinFailCount");
+}
+
 function renderProfile() {
   const session = getSession();
   const img = document.getElementById("profilePhoto");
@@ -895,97 +958,91 @@ function renderProfile() {
   const saved = localStorage.getItem("pesnicomProfilePhoto");
   if (img && saved) img.src = saved;
   if (session) {
-    const nameEl = document.querySelector(".profile-identity h2");
-    const emailEl = document.querySelector(".profile-identity p");
-    const rowName = document.querySelectorAll(".profile-row strong");
+    const nameEl = document.getElementById("profileFullName") || document.querySelector(".profile-identity h2");
     if (nameEl) nameEl.textContent = session.name || "Alex Morgan";
-    if (emailEl) emailEl.textContent = session.email || "alex.morgan@example.com";
-    if (rowName && rowName[0]) rowName[0].textContent = session.name || "Alex Morgan";
-    if (rowName && rowName[1]) rowName[1].textContent = session.email || "alex.morgan@example.com";
+    const emailMasked = document.getElementById("profileEmailMasked");
+    if (emailMasked) emailMasked.textContent = maskEmail(session.email || "alex.morgan@example.com");
   }
 
-  // Render user's dedicated bank account for wallet funding
+  // Account number: stars unless identity verified
   const acct = getUserBankAccount();
-  const bankNameEl = document.getElementById("userBankName");
-  const acctNumEl = document.getElementById("userAccountNumber");
-  const acctNameEl = document.getElementById("userAccountName");
-  if (bankNameEl) bankNameEl.textContent = acct.bankName;
-  if (acctNumEl) acctNumEl.textContent = acct.accountNumber;
-  if (acctNameEl) acctNameEl.textContent = acct.accountName;
-
-  document.getElementById("copyAcctBtn")?.addEventListener("click", () => {
-    copyCardText(acct.accountNumber, "Account number");
-  });
-
-  // Receive bank transfer to fund independent wallet balance
-  document.getElementById("simulateTransferBtn")?.addEventListener("click", () => {
-    const amtInput = document.getElementById("fundAmountInput");
-    const amount = Number(amtInput?.value);
-    if (!Number.isFinite(amount) || amount < 100) {
-      toast("Enter a valid transfer amount (minimum ₦100)", "warning");
-      return;
-    }
-    const newBal = setWalletBalance(getWalletBalance() + amount);
-    const activity = getActivity();
-    activity.unshift({
-      id: `fund_${Date.now()}`,
-      type: "fund",
-      title: "Wallet funded via bank transfer",
-      description: `Credited to ${acct.accountNumber} (${acct.bankName})`,
-      amount,
-      status: "success",
-      createdAt: new Date().toISOString()
-    });
-    saveActivity(activity);
-    toast(`${money(amount)} received! Wallet balance: ${money(newBal)}`, "success");
-  });
-
-  // 4-Digit Transaction PIN setup / change
-  function refreshPinStatus() {
-    const existingPin = getUserPin();
-    const badge = document.getElementById("pinStatusBadge");
-    const title = document.getElementById("pinSectionTitle");
-    const currentField = document.getElementById("currentPinField");
-    const saveBtn = document.getElementById("savePinBtn");
-    if (existingPin) {
-      if (badge) { badge.textContent = "PIN Active"; badge.classList.add("is-set"); }
-      if (title) title.textContent = "Change 4-Digit PIN";
-      if (currentField) currentField.style.display = "grid";
-      if (saveBtn) saveBtn.textContent = "Update Transaction PIN";
+  const acctEl = document.getElementById("profileAcctMasked");
+  const verified = isIdentityVerified();
+  if (acctEl) {
+    acctEl.textContent = verified ? acct.accountNumber : "••••••••••";
+    acctEl.classList.toggle("masked", !verified);
+  }
+  const phoneStatus = document.getElementById("phoneStatus");
+  const ninStatus = document.getElementById("ninStatus");
+  if (phoneStatus) {
+    if (verified) {
+      phoneStatus.textContent = localStorage.getItem("pesnicomPhoneVerified") || "Verified";
+      phoneStatus.classList.remove("not-verified");
     } else {
-      if (badge) { badge.textContent = "Not Set"; badge.classList.remove("is-set"); }
-      if (title) title.textContent = "Set 4-Digit Transaction PIN";
-      if (currentField) currentField.style.display = "none";
-      if (saveBtn) saveBtn.textContent = "Save Transaction PIN";
+      phoneStatus.textContent = "Not verified";
+      phoneStatus.classList.add("not-verified");
     }
   }
-  refreshPinStatus();
-
-  document.getElementById("pinSetupForm")?.addEventListener("submit", e => {
-    e.preventDefault();
-    const existingPin = getUserPin();
-    const currentVal = document.getElementById("currentPinInput")?.value.trim() || "";
-    const newVal = document.getElementById("newPinInput")?.value.trim() || "";
-    const confirmVal = document.getElementById("confirmPinInput")?.value.trim() || "";
-
-    if (existingPin && currentVal !== existingPin) {
-      toast("Current 4-digit PIN is incorrect", "error");
-      return;
+  if (ninStatus) {
+    if (verified) {
+      ninStatus.textContent = "Verified";
+      ninStatus.classList.remove("not-verified");
+    } else {
+      ninStatus.textContent = "Not verified";
+      ninStatus.classList.add("not-verified");
     }
-    if (!/^\d{4}$/.test(newVal)) {
-      toast("PIN must be exactly 4 digits", "warning");
-      return;
-    }
-    if (newVal !== confirmVal) {
-      toast("New PIN and confirmation do not match", "error");
-      return;
-    }
-    setUserPin(newVal);
-    e.target.reset();
-    refreshPinStatus();
-    toast("4-digit transaction PIN saved securely", "success");
-  });
+  }
 
+  // Star-mask account number; toggle reveal / hide when verified
+  let acctRevealed = false;
+  const STAR_MASK = "★★★★★★★★★★";
+  if (acctEl) {
+    acctEl.textContent = verified ? STAR_MASK : STAR_MASK;
+    acctEl.classList.add("masked");
+  }
+  const revealBtn = document.getElementById("revealAcctBtn");
+  if (revealBtn) {
+    revealBtn.textContent = "Reveal account number";
+    // clone to drop old listeners
+    const fresh = revealBtn.cloneNode(true);
+    revealBtn.parentNode.replaceChild(fresh, revealBtn);
+    fresh.addEventListener("click", () => {
+      if (!isIdentityVerified()) {
+        document.getElementById("verifyNudge")?.classList.add("show");
+        toast("Phone and NIN not verified. Kindly verify first.", "warning");
+        return;
+      }
+      const el = document.getElementById("profileAcctMasked");
+      const a = getUserBankAccount();
+      acctRevealed = !acctRevealed;
+      if (acctRevealed) {
+        if (el) { el.textContent = a.accountNumber; el.classList.remove("masked"); }
+        fresh.textContent = "Hide account number";
+        toast("Account number revealed", "info");
+      } else {
+        if (el) { el.textContent = STAR_MASK; el.classList.add("masked"); }
+        fresh.textContent = "Reveal account number";
+        toast("Account number hidden", "info");
+      }
+    });
+  }
+
+  // PIN status on profile
+  const existingPin = getUserPin();
+  const pinDot = document.getElementById("pinDot");
+  const pinHint = document.getElementById("pinSetHint");
+  const pinTitle = document.getElementById("pinSetTitle");
+  if (existingPin) {
+    if (pinDot) pinDot.classList.add("is-set");
+    if (pinHint) pinHint.innerHTML = '<span class="pin-status-dot is-set"></span>PIN active';
+    if (pinTitle) pinTitle.textContent = "Change PIN";
+  } else {
+    if (pinDot) pinDot.classList.remove("is-set");
+    if (pinHint) pinHint.innerHTML = '<span class="pin-status-dot"></span>Not set';
+    if (pinTitle) pinTitle.textContent = "Set PIN";
+  }
+
+  // Photo upload
   input?.addEventListener("change", () => {
     const file = input.files?.[0];
     if (!file) return;
@@ -1000,16 +1057,30 @@ function renderProfile() {
   });
 
   document.getElementById("logoutButton")?.addEventListener("click", () => {
-    if (confirm("Log out of this demo session?")) { clearSession(); toast("You are signed out.", "info"); setTimeout(() => { location.href = "login.html"; }, 600); }
+    if (confirm("Log out of this demo session?")) {
+      clearSession();
+      toast("You are signed out.", "info");
+      setTimeout(() => { location.href = "login.html"; }, 600);
+    }
   });
 
   document.getElementById("deleteAccountButton")?.addEventListener("click", () => {
-    if (confirm("Delete this demo account and permanently clear its local cards, activity, cart, wallet and profile data from this browser?")) {
-      ["pesnicomCart", "pesnicomOwnedCards", "pesnicomActivity", "pesnicomProfilePhoto", "pesnicomSession", "pesnicomWalletBalance", "pesnicomUserPin", "pesnicomVirtualAccount"].forEach(k => localStorage.removeItem(k));
+    if (confirm("Delete this demo account and permanently clear its local data from this browser?")) {
+      ["pesnicomCart", "pesnicomOwnedCards", "pesnicomActivity", "pesnicomProfilePhoto", "pesnicomSession", "pesnicomWalletBalance", "pesnicomUserPin", "pesnicomVirtualAccount", "pesnicomPhoneVerified", "pesnicomNinVerified", "pesnicomAccountLocked", "pesnicomPinFailCount"].forEach(k => localStorage.removeItem(k));
       toast("Demo account data cleared", "info");
       setTimeout(() => { location.href = "login.html"; }, 800);
     }
   });
+
+  // Legacy bank account / PIN form support if present
+  const bankNameEl = document.getElementById("userBankName");
+  if (bankNameEl) {
+    bankNameEl.textContent = acct.bankName;
+    const acctNumEl = document.getElementById("userAccountNumber");
+    const acctNameEl = document.getElementById("userAccountName");
+    if (acctNumEl) acctNumEl.textContent = verified ? acct.accountNumber : "★★★★★★★★★★";
+    if (acctNameEl) acctNameEl.textContent = acct.accountName;
+  }
 }
 
 function setupWalletToggle() {

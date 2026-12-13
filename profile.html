@@ -12,7 +12,10 @@
 </head>
 <body>
 <div aria-label="Loading" class="page-preloader">
-  <img alt="Pesnicom" class="preloader-logo" src="assets/logo.svg"/>
+  <div class="preloader-box">
+    <div class="preloader-ring" aria-hidden="true"></div>
+    <div class="preloader-circle"><img alt="PesniCom" src="assets/logo.svg"/></div>
+  </div>
 </div>
 <header class="topbar">
   <div class="top-left">
@@ -23,14 +26,16 @@
       </a>
       <nav aria-label="Desktop navigation" class="menu-panel" id="menuPanel">
         <a href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a>
-        <a href="browse.html"><img alt="" class="nav-icon" src="assets/icons/search.svg"/><span>Search</span></a>
         <a href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a>
         <a href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a>
         <a class="current" href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a>
       </nav>
     </div>
   </div>
-  <a class="brand" href="index.html"><img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/><span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span></a>
+  <a class="brand" href="index.html">
+    <img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/>
+    <span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span>
+  </a>
   <div class="top-right">
     <a aria-label="Open cart" class="icon-button" href="cart.html"><img alt="" class="nav-icon" src="assets/icons/bag.svg"/><span class="bag-count" data-cart-count="">0</span></a>
   </div>
@@ -38,7 +43,6 @@
 
 <nav aria-label="Main navigation" class="bottom-nav">
   <a class="nav-item" href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a>
-  <a class="nav-item" href="browse.html"><img alt="" class="nav-icon" src="assets/icons/search.svg"/><span>Search</span></a>
   <a class="nav-item" href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a>
   <a class="nav-item" href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a>
   <a class="nav-item active" href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a>
@@ -47,117 +51,76 @@
 <div class="toast" id="toast"></div>
 
 <main class="page">
-  <div class="page-title">
-    <h1>Profile &amp; Security</h1>
-    <p>Manage your PesniCom wallet account, virtual funding details, and 4-digit transaction PIN.</p>
-  </div>
+  <div class="profile-page-centered">
+    <div class="profile-avatar-wrap">
+      <img alt="Profile photo" class="profile-photo" id="profilePhoto" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&amp;h=160&amp;fit=crop&amp;crop=faces"/>
+      <label class="photo-edit" for="photoInput" title="Change profile photo">
+        <svg fill="none" stroke="#ffffff" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </label>
+      <input accept="image/*" hidden="" id="photoInput" type="file"/>
+    </div>
 
-  <div class="profile-grid">
-    <section class="content-panel profile-settings">
-      <div class="profile-photo-wrap">
-        <img alt="Alex Morgan" class="profile-photo" id="profilePhoto" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&amp;h=160&amp;fit=crop&amp;crop=faces"/>
-        <label class="photo-edit" for="photoInput" title="Change profile photo">
-          <svg fill="none" stroke="#ffffff" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        </label>
-        <input accept="image/*" hidden="" id="photoInput" type="file"/>
-      </div>
+    <h1 class="profile-name" id="profileFullName">Alex Morgan</h1>
+    <div class="profile-email-row">
+      <span class="profile-email-masked" id="profileEmailMasked">a••••@e••••.com</span>
+      <span class="verified-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+        Verified
+      </span>
+    </div>
 
-      <div class="profile-identity">
-        <h2>Alex Morgan</h2>
-        <p>alex.morgan@example.com</p>
-        <span class="profile-status">
-          <svg class="inline-ico" fill="none" stroke="#1560d4" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
-          Verified PesniCom Account
-        </span>
+    <div class="profile-info-card">
+      <div class="profile-info-row">
+        <span class="label">Wallet balance</span>
+        <strong class="value" data-wallet-balance="" id="profileWalletBalance">₦0.00</strong>
       </div>
+      <div class="profile-info-row">
+        <span class="label">Account number</span>
+        <strong class="value masked" id="profileAcctMasked">★★★★★★★★★★</strong>
+      </div>
+      <button type="button" class="reveal-acct-btn" id="revealAcctBtn">Reveal account number</button>
+      <div class="verify-nudge" id="verifyNudge">
+        Phone and NIN are not verified. Kindly verify them to unlock your dedicated account number.
+        <br/><a href="verify-identity.html">Verify Phone &amp; NIN →</a>
+      </div>
+      <div class="profile-info-row" style="margin-top:8px">
+        <span class="label">Phone number</span>
+        <span class="value not-verified" id="phoneStatus">Not verified</span>
+      </div>
+      <div class="profile-info-row">
+        <span class="label">NIN</span>
+        <span class="value not-verified" id="ninStatus">Not verified</span>
+      </div>
+    </div>
 
-      <div class="profile-row">
-        <span>Full name</span>
-        <strong>Alex Morgan</strong>
-      </div>
-      <div class="profile-row">
-        <span>Email address</span>
-        <strong>alex.morgan@example.com</strong>
-      </div>
-      <div class="profile-row">
-        <span>Available Wallet Balance</span>
-        <strong data-wallet-balance="" id="profileWalletBalance">₦0.00</strong>
-      </div>
-
-      <div class="profile-actions">
-        <button class="secondary-button" id="logoutButton" type="button">Log out</button>
-        <button class="danger-button" id="deleteAccountButton" type="button">Delete demo account</button>
-      </div>
-    </section>
-
-    <div class="profile-side-col">
-      <!-- Dedicated Nigerian Bank Account to Fund Wallet -->
-      <section class="content-panel bank-account-card">
-        <div class="bank-card-header">
-          <div>
-            <span class="bank-kicker">WALLET FUNDING ACCOUNT</span>
-            <h3>Your Dedicated Bank Account</h3>
-          </div>
-          <span class="bank-badge">NGN</span>
+    <div class="profile-section-title">Transaction PIN</div>
+    <div class="pin-nav-card">
+      <a class="pin-nav-item" href="pin-set.html" id="pinSetLink">
+        <div class="pin-nav-left">
+          <strong id="pinSetTitle">Set PIN</strong>
+          <span id="pinSetHint"><span class="pin-status-dot" id="pinDot"></span>Not set</span>
         </div>
-        <p class="bank-sub">Transfer money to this account from any Nigerian bank app to instantly fund your PesniCom wallet balance.</p>
-
-        <div class="bank-detail-box">
-          <div class="bank-detail-row">
-            <span>Bank Name</span>
-            <strong id="userBankName">PesniCom Microfinance Bank</strong>
-          </div>
-          <div class="bank-detail-row">
-            <span>Account Number</span>
-            <div class="acct-copy-wrap">
-              <strong class="acct-number" id="userAccountNumber">9048271635</strong>
-              <button class="copy-acct-btn" id="copyAcctBtn" type="button">Copy</button>
-            </div>
-          </div>
-          <div class="bank-detail-row">
-            <span>Account Name</span>
-            <strong id="userAccountName">PESNICOM / ALEX MORGAN</strong>
-          </div>
+        <span class="chev">›</span>
+      </a>
+      <a class="pin-nav-item" href="pin-reset.html" id="pinResetLink">
+        <div class="pin-nav-left">
+          <strong>Reset PIN</strong>
+          <span>We’ll send a secure link to your email</span>
         </div>
-
-        <div class="fund-sim-box">
-          <label for="fundAmountInput">Simulate incoming bank transfer (₦)</label>
-          <div class="fund-sim-row">
-            <input id="fundAmountInput" inputmode="numeric" min="500" placeholder="e.g. 25000" step="500" type="number" value="25000"/>
-            <button class="primary-button fund-btn" id="simulateTransferBtn" type="button">Receive Transfer</button>
-          </div>
+        <span class="chev">›</span>
+      </a>
+      <a class="pin-nav-item" href="pin-forgot.html">
+        <div class="pin-nav-left">
+          <strong>Forgot PIN</strong>
+          <span>Contact customer service for recovery</span>
         </div>
-      </section>
+        <span class="chev">›</span>
+      </a>
+    </div>
 
-      <!-- 4-Digit Transaction PIN Setup -->
-      <section class="content-panel pin-setup-card">
-        <div class="bank-card-header">
-          <div>
-            <span class="bank-kicker">TRANSACTION SECURITY</span>
-            <h3 id="pinSectionTitle">4-Digit Transaction PIN</h3>
-          </div>
-          <span class="pin-status-badge" id="pinStatusBadge">Not Set</span>
-        </div>
-        <p class="bank-sub">Required whenever you purchase a prepaid card. Keep your 4-digit PIN private.</p>
-
-        <form class="pin-setup-form" id="pinSetupForm">
-          <label class="builder-field" id="currentPinField" style="display:none;">
-            <span>Current 4-digit PIN</span>
-            <input id="currentPinInput" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="••••" type="password"/>
-          </label>
-          <div class="pin-setup-grid">
-            <label class="builder-field">
-              <span>New 4-digit PIN</span>
-              <input id="newPinInput" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="Enter 4 digits" required="" type="password"/>
-            </label>
-            <label class="builder-field">
-              <span>Confirm 4-digit PIN</span>
-              <input id="confirmPinInput" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="Re-enter PIN" required="" type="password"/>
-            </label>
-          </div>
-          <button class="primary-button pin-save-btn" id="savePinBtn" type="submit">Save Transaction PIN</button>
-        </form>
-      </section>
+    <div class="profile-actions-centered">
+      <button class="secondary-button" id="logoutButton" type="button">Log out</button>
+      <button class="danger-button" id="deleteAccountButton" type="button">Delete demo account</button>
     </div>
   </div>
 </main>
