@@ -6,7 +6,7 @@
 <title>Profile — PesniCom</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Satisfy&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Kanit:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="styles.css" rel="stylesheet"/>
 </head>
@@ -28,13 +28,14 @@
         <a href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a>
         <a href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a>
         <a href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a>
+        <a href="logs.html"><img alt="" class="nav-icon" src="assets/icons/logs.svg"/><span>Logs</span></a>
         <a class="current" href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a>
       </nav>
     </div>
   </div>
   <a class="brand" href="index.html">
     <img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/>
-    <span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span>
+    <span class="brand-name">PesniCom</span>
   </a>
   <div class="top-right">
     <a aria-label="Open cart" class="icon-button" href="cart.html"><img alt="" class="nav-icon" src="assets/icons/bag.svg"/><span class="bag-count" data-cart-count="">0</span></a>
@@ -45,6 +46,7 @@
   <a class="nav-item" href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a>
   <a class="nav-item" href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a>
   <a class="nav-item" href="activity.html"><img alt="" class="nav-icon" src="assets/icons/activity.svg"/><span>Activity</span></a>
+  <a class="nav-item" href="logs.html"><img alt="" class="nav-icon" src="assets/icons/logs.svg"/><span>Logs</span></a>
   <a class="nav-item active" href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a>
 </nav>
 
@@ -69,6 +71,14 @@
       </span>
     </div>
 
+    <div class="identity-verified-badge" id="identityVerifiedBadge">
+      <div class="big-tick" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <strong>Identity verified</strong>
+      <span>Phone number and NIN confirmed for this account</span>
+    </div>
+
     <div class="profile-info-card">
       <div class="profile-info-row">
         <span class="label">Wallet balance</span>
@@ -76,7 +86,7 @@
       </div>
       <div class="profile-info-row">
         <span class="label">Account number</span>
-        <strong class="value masked" id="profileAcctMasked">★★★★★★★★★★</strong>
+        <strong class="value masked" id="profileAcctMasked">**********</strong>
       </div>
       <button type="button" class="reveal-acct-btn" id="revealAcctBtn">Reveal account number</button>
       <div class="verify-nudge" id="verifyNudge">
@@ -102,25 +112,19 @@
         </div>
         <span class="chev">›</span>
       </a>
-      <a class="pin-nav-item" href="pin-reset.html" id="pinResetLink">
-        <div class="pin-nav-left">
-          <strong>Reset PIN</strong>
-          <span>We’ll send a secure link to your email</span>
-        </div>
-        <span class="chev">›</span>
-      </a>
-      <a class="pin-nav-item" href="pin-forgot.html">
+      <a class="pin-nav-item" href="pin-forgot.html" id="pinForgotLink">
         <div class="pin-nav-left">
           <strong>Forgot PIN</strong>
-          <span>Contact customer service for recovery</span>
+          <span>Get reset instructions by email</span>
         </div>
         <span class="chev">›</span>
       </a>
     </div>
 
     <div class="profile-actions-centered">
+      <button class="secondary-button" id="keepSignedInBtn" type="button">Keep me signed in</button>
       <button class="secondary-button" id="logoutButton" type="button">Log out</button>
-      <button class="danger-button" id="deleteAccountButton" type="button">Delete demo account</button>
+      <button class="danger-button" id="deleteAccountButton" type="button">Delete account</button>
     </div>
   </div>
 </main>

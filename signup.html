@@ -7,7 +7,7 @@
 <link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Satisfy&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Kanit:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="styles.css" rel="stylesheet"/>
 </head>
 <body>
@@ -22,7 +22,7 @@
   <div class="auth-topbar">
     <a class="auth-top-brand" href="index.html">
       <img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/>
-      <span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span>
+      <span class="brand-name">PesniCom</span>
     </a>
     <span class="auth-top-right">Pay with PesniCom</span>
   </div>
@@ -124,7 +124,7 @@
       </div>
 
       <p class="auth-footer-links">Already have an account? <a href="login.html">Sign in</a></p>
-      <p class="auth-legal-v2">This is a front-end demo. No real account is created.</p>
+      <p class="auth-legal-v2"></p>
     </div>
   </div>
   <div class="auth-site-footer">
@@ -186,14 +186,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (remain <= 0) {
         clearInterval(timerInterval); timerInterval = null;
         noteEl.style.display = "none";
-        document.getElementById("verifyOtpBtn").disabled = false;
         document.getElementById("resendOtp").style.pointerEvents = "";
         document.getElementById("resendOtp").style.opacity = "1";
         return;
       }
       noteEl.style.display = "block";
       noteEl.innerHTML = 'Try again in <span class="live-timer">' + formatRemain(remain) + "</span>";
-      document.getElementById("verifyOtpBtn").disabled = true;
       document.getElementById("resendOtp").style.pointerEvents = "none";
       document.getElementById("resendOtp").style.opacity = "0.5";
     }
@@ -250,6 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (password !== confirm) { showErr("Passwords do not match."); return; }
     if (!terms) { showErr("Please accept the Terms to continue."); return; }
+    window.__signupPassword = password;
     document.getElementById("credentialsForm").style.display = "none";
     document.getElementById("otpStep").style.display = "block";
     document.getElementById("otpMasked").textContent = email.replace(/(.{1}).*(@.{1}).*(\..+)/, "$1****$2****$3");
@@ -264,15 +263,26 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("verifyOtpBtn").addEventListener("click", () => {
-    if (otpLockUntil > Date.now()) { showErr("Too many attempts. Please wait for the timer."); return; }
     const code = otpIns.map(i => i.value).join("");
     if (code.length !== 6) { showErr("Enter the 6-digit code."); return; }
-    const session = { email, name: fullName, signedInAt: new Date().toISOString(), demo: true };
-    localStorage.setItem("pesnicomSession", JSON.stringify(session));
-    sessionStorage.removeItem("pesnicomLoggedOut");
-    sessionStorage.removeItem("pesnicomSignupOtpAttempts");
-    sessionStorage.removeItem("pesnicomSignupOtpLockUntil");
-    window.location.href = "index.html";
+    const password = window.__signupPassword || document.getElementById("password").value;
+    const sur = document.getElementById("surname").value.trim();
+    const mid = document.getElementById("middleName").value.trim();
+    const first = document.getElementById("firstName").value.trim();
+    try {
+      if (getAccount(email)) {
+        showErr("An account with this email already exists. Sign in instead.");
+        return;
+      }
+      createAccount({ email, password, name: fullName, surname: sur, firstName: first, middleName: mid });
+      setSession({ email, name: fullName, keepLoggedIn: false });
+      sessionStorage.removeItem("pesnicomSignupOtpAttempts");
+      sessionStorage.removeItem("pesnicomSignupOtpLockUntil");
+      if (typeof recordSessionLogin === "function") recordSessionLogin();
+      window.location.href = "index.html";
+    } catch (err) {
+      showErr(err.message || "Could not create account.");
+    }
   });
 
   document.getElementById("resendOtp").addEventListener("click", (e) => {

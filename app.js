@@ -3,81 +3,154 @@ const USE_CASES = window.PESNICOM_USE_CASES || [];
 const money = n => "₦\u00a0" + Number(n || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const read = (key, fallback = []) => { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } };
 const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
-const getCart = () => read("pesnicomCart", []);
-const getCards = () => read("pesnicomOwnedCards", []);
-const getActivity = () => read("pesnicomActivity", []);
-const saveActivity = list => write("pesnicomActivity", list);
 
-/* --------------------------------------------------------------------------
-   Independent Wallet Balance & Security PIN Storage
-   (Wallet balance is completely separate from purchased card balances)
-   -------------------------------------------------------------------------- */
-function getWalletBalance() {
-  const raw = localStorage.getItem("pesnicomWalletBalance");
-  if (raw === null) {
-    // Default initial wallet balance for demo
-    localStorage.setItem("pesnicomWalletBalance", "50000");
-    return 50000;
-  }
-  const val = Number(raw);
-  return Number.isFinite(val) ? val : 0;
+/* Multi-account storage */
+const SESSION_IDLE_MS = 15 * 60 * 1000;
+const PIN_CHANGE_LOCK_MS = 5 * 60 * 60 * 1000;
+
+function getAccountsDB() { return read("pesnicomAccounts", {}); }
+function saveAccountsDB(db) { write("pesnicomAccounts", db); }
+function normalizeEmail(email) { return String(email || "").trim().toLowerCase(); }
+function getAccount(email) {
+  const key = normalizeEmail(email);
+  if (!key) return null;
+  return getAccountsDB()[key] || null;
 }
-
+function saveAccount(email, data) {
+  const key = normalizeEmail(email);
+  if (!key) return;
+  const db = getAccountsDB();
+  db[key] = { ...(db[key] || {}), ...data, email: key };
+  saveAccountsDB(db);
+}
+function createAccount(payload) {
+  const key = normalizeEmail(payload.email);
+  if (!key) throw new Error("Email required");
+  const db = getAccountsDB();
+  if (db[key]) throw new Error("Account already exists");
+  const acctNum = "90" + String(Math.floor(10000000 + Math.random() * 90000000));
+  const account = {
+    email: key,
+    password: String(payload.password || ""),
+    name: payload.name || "",
+    surname: payload.surname || "",
+    firstName: payload.firstName || "",
+    middleName: payload.middleName || "",
+    phone: "", nin: "",
+    phoneVerified: false, ninVerified: false,
+    pin: "", pinChangeCount: 0, pinChangeLockUntil: 0,
+    pinFailCount: 0, accountLocked: false,
+    walletBalance: 50000, cart: [], ownedCards: [], activity: [], sessionLogs: [],
+    virtualAccount: acctNum, profilePhoto: "",
+    createdAt: new Date().toISOString()
+  };
+  db[key] = account; saveAccountsDB(db); return account;
+}
+function updateCurrentAccount(patch) {
+  const session = getSession();
+  if (!session?.email) return null;
+  const acc = getAccount(session.email);
+  if (!acc) return null;
+  const next = { ...acc, ...patch };
+  saveAccount(session.email, next);
+  return next;
+}
+function currentAccount() {
+  const session = getSession();
+  if (!session?.email) return null;
+  return getAccount(session.email);
+}
+function getCart() { return currentAccount()?.cart || []; }
+function setCart(cart) { updateCurrentAccount({ cart: cart || [] }); }
+function getCards() { return currentAccount()?.ownedCards || []; }
+function setCards(cards) { updateCurrentAccount({ ownedCards: cards || [] }); }
+function getActivity() { return currentAccount()?.activity || []; }
+function saveActivity(list) { updateCurrentAccount({ activity: list || [] }); }
+function getWalletBalance() {
+  const acc = currentAccount();
+  if (!acc) return 0;
+  if (typeof acc.walletBalance !== "number") { updateCurrentAccount({ walletBalance: 50000 }); return 50000; }
+  return Number.isFinite(acc.walletBalance) ? acc.walletBalance : 0;
+}
 function setWalletBalance(amount) {
   const safe = Math.max(0, Number(amount) || 0);
-  localStorage.setItem("pesnicomWalletBalance", String(safe));
+  updateCurrentAccount({ walletBalance: safe });
   updateBadges();
   return safe;
 }
-
-function getUserPin() {
-  return localStorage.getItem("pesnicomUserPin") || "";
-}
-
-function setUserPin(pin) {
-  localStorage.setItem("pesnicomUserPin", String(pin));
-}
-
+function getUserPin() { return currentAccount()?.pin || ""; }
+function setUserPin(pin) { updateCurrentAccount({ pin: String(pin || "") }); }
 function getUserBankAccount() {
+  const acc = currentAccount();
   const session = getSession();
-  const fullName = (session?.name || "Alex Morgan").toUpperCase();
-  let acct = localStorage.getItem("pesnicomVirtualAccount");
+  const fullName = (acc?.name || session?.name || "User").toUpperCase();
+  let acct = acc?.virtualAccount;
   if (!acct) {
     acct = "90" + String(Math.floor(10000000 + Math.random() * 90000000));
-    localStorage.setItem("pesnicomVirtualAccount", acct);
+    updateCurrentAccount({ virtualAccount: acct });
   }
-  return {
-    bankName: "PesniCom Microfinance Bank",
-    accountNumber: acct,
-    accountName: `PESNICOM / ${fullName}`
-  };
+  return { bankName: "PesniCom Microfinance Bank", accountNumber: acct, accountName: `PESNICOM / ${fullName}` };
 }
-
 const walletBalance = () => getWalletBalance();
 const cardsTotalBalance = () => getCards().reduce((sum, card) => sum + Number(card.balance || 0), 0);
 const countCart = cart => cart.reduce((s, x) => s + x.qty, 0);
 const itemKeyOf = item => String(item?.key ?? item?.id ?? "");
 
-/* --------------------------------------------------------------------------
-   Session / demo auth helpers
-   -------------------------------------------------------------------------- */
 function getSession() {
   try {
     const raw = localStorage.getItem("pesnicomSession");
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
+    if (!raw) return null;
+    const session = JSON.parse(raw);
+    if (!session?.email) return null;
+    const last = Number(session.lastActiveAt || Date.parse(session.signedInAt) || 0);
+    const keep = !!session.keepLoggedIn;
+    if (!keep && last && Date.now() - last > SESSION_IDLE_MS) { clearSession(); return null; }
+    if (keep && last && Date.now() - last > SESSION_IDLE_MS) {
+      session.needsPassword = true;
+      localStorage.setItem("pesnicomSession", JSON.stringify(session));
+    }
+    return session;
+  } catch { return null; }
 }
-
+function touchSession() {
+  const session = getSession();
+  if (!session) return;
+  session.lastActiveAt = Date.now();
+  localStorage.setItem("pesnicomSession", JSON.stringify(session));
+}
+function setSession(session) {
+  const payload = {
+    email: normalizeEmail(session.email),
+    name: session.name || "",
+    signedInAt: session.signedInAt || new Date().toISOString(),
+    lastActiveAt: Date.now(),
+    keepLoggedIn: !!session.keepLoggedIn,
+    needsPassword: !!session.needsPassword
+  };
+  localStorage.setItem("pesnicomSession", JSON.stringify(payload));
+  sessionStorage.removeItem("pesnicomLoggedOut");
+}
 function clearSession() {
   localStorage.removeItem("pesnicomSession");
   sessionStorage.setItem("pesnicomLoggedOut", "1");
 }
-
-function requireSessionOptional() {
-  return getSession();
+function requireSessionOptional() { return getSession(); }
+function isIdentityVerified() {
+  const acc = currentAccount();
+  return !!(acc && acc.phoneVerified && acc.ninVerified);
 }
+function isAccountLocked() { return !!(currentAccount()?.accountLocked); }
+function getPinFailCount() { return Number(currentAccount()?.pinFailCount || 0); }
+function recordPinFail() {
+  const acc = currentAccount();
+  if (!acc) return 0;
+  const n = (acc.pinFailCount || 0) + 1;
+  const patch = { pinFailCount: n };
+  if (n >= 3) { patch.accountLocked = true; toast("Account locked after 3 failed PIN attempts. Contact customer service.", "error"); }
+  updateCurrentAccount(patch);
+  return n;
+}
+function clearPinFails() { updateCurrentAccount({ pinFailCount: 0 }); }
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -86,7 +159,8 @@ function toast(msg, type = "info") {
   const el = document.getElementById("toast");
   if (!el) return;
   el.className = `toast toast--${type} show`;
-  el.innerHTML = `<span class="toast-dot"></span><span>${esc(msg)}</span>`;
+  el.innerHTML = `<span class="toast-msg">${esc(msg)}</span><button type="button" class="toast-close" aria-label="Dismiss">×</button>`;
+  el.querySelector(".toast-close")?.addEventListener("click", () => el.classList.remove("show"));
   clearTimeout(window.pesnicomToastTimer);
   window.pesnicomToastTimer = setTimeout(() => el.classList.remove("show"), 3200);
 }
@@ -167,7 +241,7 @@ function addToCart(id, button) {
   const row = cart.find(x => itemKeyOf(x) === key);
   if (row) row.qty++;
   else cart.push({ ...p, key, network: p.network || "VISA", qty: 1 });
-  write("pesnicomCart", cart);
+  setCart(cart);
   updateBadges();
   buttonFeedback(button);
   playCartSound();
@@ -185,7 +259,7 @@ function changeQty(id, delta, button) {
       row.qty += delta;
       if (row.qty <= 0) cart = cart.filter(x => itemKeyOf(x) !== targetKey);
     }
-    write("pesnicomCart", cart);
+    setCart(cart);
     renderCart();
     updateBadges();
   }, 430);
@@ -197,12 +271,12 @@ function removeItem(id, button) {
   if (button) {
     buttonFeedback(button, "Removed");
     setTimeout(() => {
-      write("pesnicomCart", getCart().filter(x => itemKeyOf(x) !== targetKey));
+      setCart(getCart().filter(x => itemKeyOf(x) !== targetKey));
       renderCart();
       updateBadges();
     }, 430);
   } else {
-    write("pesnicomCart", getCart().filter(x => itemKeyOf(x) !== targetKey));
+    setCart(getCart().filter(x => itemKeyOf(x) !== targetKey));
     renderCart();
     updateBadges();
   }
@@ -329,7 +403,7 @@ function renderStoreBuilder() {
         qty: 1
       });
     }
-    write("pesnicomCart", cart);
+    setCart(cart);
     updateBadges();
     buttonFeedback(addBtn);
     playCartSound();
@@ -502,18 +576,14 @@ function openPinPadCheckout(cart, grandTotal) {
   if (typeof isAccountLocked === "function" && isAccountLocked()) {
     toast("Account locked. Contact customer service to unlock.", "error");
     showModal(`
-      <div class="tx-result-box">
-        <div class="tx-status-icon tx-status-icon--failed">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
-        </div>
-        <span class="tx-result-badge tx-result-badge--failed">ACCOUNT LOCKED</span>
-        <h2 id="modalTitle">Account Temporarily Locked</h2>
-        <p>3 failed transaction PIN attempts. Please reach out to PesniCom customer service to unlock your account.</p>
+      <div class="tx-result-box tx-result-box--minimal">
+        <h2 id="modalTitle">Account locked</h2>
+        <p>Too many failed PIN attempts. Contact support to unlock.</p>
         <div class="tx-result-actions">
-          <button type="button" class="secondary-button" onclick="closePesniComModal()">Close</button>
+          <button type="button" class="primary-button" onclick="closePesniComModal()">Close</button>
         </div>
       </div>
-    `, "pinpad-dialog");
+    `, "sheet-dialog");
     return;
   }
 
@@ -521,19 +591,14 @@ function openPinPadCheckout(cart, grandTotal) {
   if (!savedPin) {
     toast("Set your 4-digit transaction PIN in Profile first", "warning");
     showModal(`
-      <div class="tx-result-box">
-        <div class="tx-status-icon tx-status-icon--network">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        </div>
-        <span class="tx-result-badge tx-result-badge--network">PIN REQUIRED</span>
-        <h2 id="modalTitle">Transaction PIN Not Set</h2>
-        <p>For your account security, you must create a 4-digit transaction PIN on your Profile page before purchasing prepaid cards.</p>
+      <div class="tx-result-box tx-result-box--minimal">
+        <h2 id="modalTitle">Transaction PIN not set</h2>
+        <p>Create a 4-digit PIN in Profile before you can purchase cards.</p>
         <div class="tx-result-actions">
-          <a class="primary-button" href="profile.html" style="justify-content:center;background:#0a1628!important;color:#fff!important;">Set 4-Digit PIN in Profile</a>
-          <button type="button" class="secondary-button" onclick="closePesniComModal()">Cancel</button>
+          <a class="primary-button" href="profile.html">Set PIN</a>
         </div>
       </div>
-    `, "pinpad-dialog");
+    `, "sheet-dialog");
     return;
   }
 
@@ -693,32 +758,25 @@ function openPinPadCheckout(cart, grandTotal) {
         }
       });
 
-      write("pesnicomOwnedCards", cards);
+      setCards(cards);
       saveActivity(activity);
-      write("pesnicomCart", []);
+      setCart([]);
       updateBadges();
       renderCart();
 
       toast("Transaction successful! Virtual card issued.", "success");
       showModal(`
-        <div class="tx-result-box">
-          <div class="tx-status-icon tx-status-icon--success">
+        <div class="tx-result-box tx-result-box--minimal">
+          <div class="tx-minimal-icon tx-minimal-icon--ok">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
           </div>
-          <span class="tx-result-badge tx-result-badge--success">PAYMENT SUCCESSFUL</span>
-          <h2 id="modalTitle">Card Purchase Approved</h2>
-          <p>${issuedCount} virtual prepaid card${issuedCount === 1 ? " has" : "s have"} been issued to your Cards wallet.</p>
-          <div class="tx-receipt-card">
-            <div><span>Amount Paid</span><strong>${money(grandTotal)}</strong></div>
-            <div><span>New Wallet Balance</span><strong>${money(remainingWallet)}</strong></div>
-            <div><span>Reference</span><strong>PSC-${String(Date.now()).slice(-8)}</strong></div>
-          </div>
+          <h2 id="modalTitle">Purchase successful</h2>
+          <p>${issuedCount} card${issuedCount === 1 ? "" : "s"} issued · ${money(grandTotal)}</p>
           <div class="tx-result-actions">
-            <a class="primary-button" href="cards.html" style="justify-content:center;background:#0a1628!important;color:#fff!important;">View My Cards</a>
-            <button type="button" class="secondary-button" onclick="closePesniComModal()">Done</button>
+            <a class="primary-button" href="cards.html">View cards</a>
           </div>
         </div>
-      `, "pinpad-dialog");
+      `, "sheet-dialog");
     }, 650);
   }
 
@@ -770,10 +828,101 @@ function flipOwnedCard(id) {
   const shell = document.getElementById(`card-shell-${id}`);
   const label = document.getElementById(`flip-label-${id}`);
   if (!shell) return;
-  const flipped = shell.classList.toggle("is-flipped");
-  if (label) {
-    label.textContent = flipped ? "Show card front" : "Turn card to back";
+
+  // Showing front again does not need PIN
+  if (shell.classList.contains("is-flipped")) {
+    shell.classList.remove("is-flipped");
+    if (label) label.textContent = "Turn card to back";
+    return;
   }
+
+  const savedPin = getUserPin();
+  if (!savedPin) {
+    toast("Set your 4-digit transaction PIN in Profile first", "warning");
+    return;
+  }
+  if (typeof isAccountLocked === "function" && isAccountLocked()) {
+    toast("Account locked. Contact customer service.", "error");
+    return;
+  }
+
+  let entered = "";
+  showModal(`
+    <div class="pinpad-header">
+      <div class="pinpad-shield">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <h2 id="modalTitle">Enter Transaction PIN</h2>
+      <p>Confirm to view card security details</p>
+    </div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pinpad-error" id="pinpadError"></div>
+    <div class="pinpad-grid" id="pinpadGrid">
+      <button type="button" class="pin-key" data-digit="1">1</button>
+      <button type="button" class="pin-key" data-digit="2">2</button>
+      <button type="button" class="pin-key" data-digit="3">3</button>
+      <button type="button" class="pin-key" data-digit="4">4</button>
+      <button type="button" class="pin-key" data-digit="5">5</button>
+      <button type="button" class="pin-key" data-digit="6">6</button>
+      <button type="button" class="pin-key" data-digit="7">7</button>
+      <button type="button" class="pin-key" data-digit="8">8</button>
+      <button type="button" class="pin-key" data-digit="9">9</button>
+      <button type="button" class="pin-key pin-key--fn" data-action="clear">Clear</button>
+      <button type="button" class="pin-key" data-digit="0">0</button>
+      <button type="button" class="pin-key pin-key--fn" data-action="del">⌫</button>
+    </div>
+    <p class="pinpad-secure-note">Card details stay protected until PIN is verified</p>
+  `, "pinpad-dialog");
+
+  const dots = document.querySelectorAll("#pinDots .pin-dot");
+  const errEl = document.getElementById("pinpadError");
+  function syncDots(isError = false) {
+    dots.forEach((d, idx) => {
+      d.classList.toggle("filled", idx < entered.length);
+      d.classList.toggle("error", isError);
+    });
+  }
+  function trySubmit() {
+    if (entered !== savedPin) {
+      const fails = (typeof recordPinFail === "function") ? recordPinFail() : 0;
+      if (typeof isAccountLocked === "function" && isAccountLocked()) {
+        closePesniComModal();
+        toast("Account locked after 3 failed PIN attempts.", "error");
+        return;
+      }
+      const left = Math.max(0, 3 - fails);
+      if (errEl) errEl.textContent = left > 0
+        ? `Incorrect PIN. ${left} attempt${left === 1 ? "" : "s"} left.`
+        : "Account locked.";
+      syncDots(true);
+      setTimeout(() => { entered = ""; syncDots(false); }, 400);
+      return;
+    }
+    if (typeof clearPinFails === "function") clearPinFails();
+    closePesniComModal();
+    shell.classList.add("is-flipped");
+    if (label) label.textContent = "Show card front";
+    toast("Card details unlocked", "success");
+  }
+  document.getElementById("pinpadGrid")?.querySelectorAll(".pin-key").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const digit = btn.dataset.digit;
+      const action = btn.dataset.action;
+      if (digit !== undefined && entered.length < 4) {
+        entered += digit;
+        syncDots();
+        if (entered.length === 4) setTimeout(trySubmit, 120);
+      } else if (action === "del") {
+        entered = entered.slice(0, -1);
+        syncDots();
+      } else if (action === "clear") {
+        entered = "";
+        syncDots();
+      }
+    });
+  });
 }
 
 function renderOwnedCards() {
@@ -900,7 +1049,7 @@ function renderActivity() {
   const pending = getActivity().filter(a => a.type === "pos" && a.status === "pending");
   if (pendingEl) {
     pendingEl.innerHTML = pending.length
-      ? pending.map(a => `<article class="request-card"><div class="request-heading"><div class="activity-icon">${activityIconSVG(a)}</div><div><strong>${esc(a.merchant)}</strong><span>POS payment request · ${new Date(a.createdAt).toLocaleString()}</span></div><span class="status-pill pending">Awaiting confirmation</span></div><div class="request-details"><div><span>Pay to account</span><strong>${esc(a.destinationName)} · ${esc(a.destinationAccount)}</strong></div><div><span>Charge card</span><strong>•••• ${a.cardLast4}</strong></div><div><span>Amount requested</span><strong>${money(a.amount)}</strong></div></div><div class="request-actions"><button class="decline-button" onclick="resolvePayment('${a.id}',false)">Decline</button><button class="primary-button" onclick="resolvePayment('${a.id}',true)">Confirm payment</button></div></article>`).join("")
+      ? pending.map(a => `<article class="request-card"><div class="request-heading"><div class="activity-icon">${activityIconSVG(a)}</div><div><strong>${esc(a.merchant)}</strong><span>POS payment request · ${new Date(a.createdAt).toLocaleString()}</span></div><span class="status-pill pending">Awaiting confirmation</span></div><div class="request-details"><div><span>Pay to account</span><strong>${esc(a.destinationName)} · ${esc(a.destinationAccount)}</strong></div><div><span>Charge card</span><strong>**** ${a.cardLast4}</strong></div><div><span>Amount requested</span><strong>${money(a.amount)}</strong></div></div><div class="request-actions"><button class="decline-button" onclick="resolvePayment('${a.id}',false)">Decline</button><button class="primary-button" onclick="resolvePayment('${a.id}',true)">Confirm payment</button></div></article>`).join("")
       : `<div class="empty-state-card compact"><div class="empty-icon"></div><h3>No pending payment requests</h3><p>When a PesniCom POS sends a payment request, it will appear here for your confirmation.</p></div>`;
   }
 
@@ -914,96 +1063,126 @@ function renderActivity() {
 }
 
 function simulatePosRequest() { const merchant = document.getElementById("posMerchant")?.value.trim(), dest = document.getElementById("posDestination")?.value.trim(), account = document.getElementById("posAccount")?.value.trim(), amount = Number(document.getElementById("posAmount")?.value), cardId = document.getElementById("posCard")?.value; const card = getCards().find(c => c.id === cardId); if (!merchant || !dest || !account || !Number.isFinite(amount) || amount <= 0 || !card) { toast("Complete the payment details and select a card", "warning"); return; } if (amount > card.balance) { toast("This card does not have enough balance", "error"); return; } const activity = getActivity(); activity.unshift({ id: `pos_${Date.now()}`, type: "pos", title: `Payment to ${merchant}`, merchant, destinationName: dest, destinationAccount: account, cardId: card.id, cardLast4: card.number.slice(-4), amount, status: "pending", createdAt: new Date().toISOString() }); saveActivity(activity); document.getElementById("posRequestForm")?.reset(); renderActivity(); toast("Payment request created. Confirm it below.", "info"); }
-function resolvePayment(id, approved) { const activity = getActivity(), request = activity.find(a => a.id === id); if (!request || request.status !== "pending") return; if (!approved) { request.status = "declined"; request.title = `Payment declined · ${request.merchant}`; request.description = `Card ending ${request.cardLast4}`; saveActivity(activity); renderActivity(); toast("Payment request declined", "warning"); return; } const cards = getCards(), card = cards.find(c => c.id === request.cardId); if (!card || card.balance < request.amount) { toast("The selected card no longer has enough balance", "error"); return; } card.balance -= request.amount; card.transactions = card.transactions || []; card.transactions.unshift({ merchant: request.merchant, amount: request.amount, createdAt: new Date().toISOString(), destination: request.destinationName }); request.status = "success"; request.title = `Payment to ${request.merchant}`; request.description = `Paid from card ending ${request.cardLast4} to ${request.destinationName}`; request.completedAt = new Date().toISOString(); write("pesnicomOwnedCards", cards); saveActivity(activity); renderActivity(); updateBadges(); toast("Payment confirmed. Card balance updated.", "success"); }
-function setupPosForm() { const select = document.getElementById("posCard"); if (!select) return; const cards = getCards(); select.innerHTML = cards.length ? cards.map(c => `<option value="${c.id}">${esc(c.name)} · •••• ${c.number.slice(-4)} · ${money(c.balance)}</option>`).join("") : `<option value="">Purchase a card first</option>`; select.disabled = !cards.length; document.getElementById("sendPosRequest")?.addEventListener("click", simulatePosRequest); }
+function resolvePayment(id, approved) { const activity = getActivity(), request = activity.find(a => a.id === id); if (!request || request.status !== "pending") return; if (!approved) { request.status = "declined"; request.title = `Payment declined · ${request.merchant}`; request.description = `Card ending ${request.cardLast4}`; saveActivity(activity); renderActivity(); toast("Payment request declined", "warning"); return; } const cards = getCards(), card = cards.find(c => c.id === request.cardId); if (!card || card.balance < request.amount) { toast("The selected card no longer has enough balance", "error"); return; } card.balance -= request.amount; card.transactions = card.transactions || []; card.transactions.unshift({ merchant: request.merchant, amount: request.amount, createdAt: new Date().toISOString(), destination: request.destinationName }); request.status = "success"; request.title = `Payment to ${request.merchant}`; request.description = `Paid from card ending ${request.cardLast4} to ${request.destinationName}`; request.completedAt = new Date().toISOString(); setCards(cards); saveActivity(activity); renderActivity(); updateBadges(); toast("Payment confirmed. Card balance updated.", "success"); }
+function setupPosForm() { const select = document.getElementById("posCard"); if (!select) return; const cards = getCards(); select.innerHTML = cards.length ? cards.map(c => `<option value="${c.id}">${esc(c.name)} · **** ${c.number.slice(-4)} · ${money(c.balance)}</option>`).join("") : `<option value="">Purchase a card first</option>`; select.disabled = !cards.length; document.getElementById("sendPosRequest")?.addEventListener("click", simulatePosRequest); }
 
 /* --------------------------------------------------------------------------
    Profile Page: Virtual Bank Account Funding & 4-Digit PIN Setup
    -------------------------------------------------------------------------- */
-function maskEmail(email) {
-  if (!email || !email.includes("@")) return "••••@••••.com";
-  return email.replace(/(.{1}).*(@.{1}).*(\..+)/, "$1••••$2••••$3");
-}
 
-function isIdentityVerified() {
-  return !!(localStorage.getItem("pesnicomPhoneVerified") && localStorage.getItem("pesnicomNinVerified"));
+/* --------------------------------------------------------------------------
+   Session / device audit logs
+   -------------------------------------------------------------------------- */
+function getSessionLogs() {
+  return currentAccount()?.sessionLogs || [];
 }
-
-function isAccountLocked() {
-  return localStorage.getItem("pesnicomAccountLocked") === "1";
+function saveSessionLogs(list) {
+  updateCurrentAccount({ sessionLogs: (list || []).slice(0, 40) });
 }
-
-function getPinFailCount() {
-  return Number(localStorage.getItem("pesnicomPinFailCount") || 0);
+function recordSessionLogin() {
+  const session = getSession();
+  if (!session) return;
+  const ua = navigator.userAgent || "Unknown device";
+  let device = "Web browser";
+  if (/iPhone|iPad/i.test(ua)) device = "iPhone / iPad";
+  else if (/Android/i.test(ua)) device = "Android device";
+  else if (/Mac/i.test(ua)) device = "Mac";
+  else if (/Windows/i.test(ua)) device = "Windows PC";
+  else if (/Linux/i.test(ua)) device = "Linux";
+  const entry = {
+    id: "log_" + Date.now(),
+    device,
+    userAgent: ua.slice(0, 120),
+    ipHint: "This device",
+    at: new Date().toISOString(),
+    current: true
+  };
+  const logs = getSessionLogs().map(l => ({ ...l, current: false }));
+  logs.unshift(entry);
+  saveSessionLogs(logs);
 }
-
-function recordPinFail() {
-  const n = getPinFailCount() + 1;
-  localStorage.setItem("pesnicomPinFailCount", String(n));
-  if (n >= 3) {
-    localStorage.setItem("pesnicomAccountLocked", "1");
-    toast("Account locked after 3 failed PIN attempts. Contact customer service.", "error");
+function renderSessionLogs() {
+  const el = document.getElementById("sessionLogs");
+  if (!el) return;
+  let logs = getSessionLogs();
+  if (!logs.length) {
+    const session = getSession();
+    if (session) {
+      recordSessionLogin();
+      logs = getSessionLogs();
+    }
   }
-  return n;
+  if (!logs.length) {
+    el.innerHTML = `<div class="empty-state-card compact"><h3>No session logs yet</h3><p>Sign-ins from this browser will appear here for audit.</p></div>`;
+    return;
+  }
+  el.innerHTML = logs.map(l => {
+    const when = new Date(l.at);
+    const whenStr = when.toLocaleString();
+    return `<article class="log-row ${l.current ? "log-current" : ""}">
+      <div class="log-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div>
+      <div class="log-body">
+        <strong>${esc(l.device)}${l.current ? " · This device" : ""}</strong>
+        <span>${esc(l.userAgent)}</span>
+      </div>
+      <div class="log-meta">${esc(whenStr)}</div>
+    </article>`;
+  }).join("");
 }
 
-function clearPinFails() {
-  localStorage.removeItem("pesnicomPinFailCount");
+function maskEmail(email) {
+  if (!email || !email.includes("@")) return "****@****.***";
+  return email.replace(/(.{1}).*(@.{1}).*(\..+)/, "$1****$2****$3");
 }
+
 
 function renderProfile() {
   const session = getSession();
+  const acc = currentAccount();
   const img = document.getElementById("profilePhoto");
   const input = document.getElementById("photoInput");
-  const saved = localStorage.getItem("pesnicomProfilePhoto");
+  const saved = acc?.profilePhoto || "";
   if (img && saved) img.src = saved;
   if (session) {
     const nameEl = document.getElementById("profileFullName") || document.querySelector(".profile-identity h2");
-    if (nameEl) nameEl.textContent = session.name || "Alex Morgan";
+    if (nameEl) nameEl.textContent = (acc?.name || session.name || "User");
     const emailMasked = document.getElementById("profileEmailMasked");
-    if (emailMasked) emailMasked.textContent = maskEmail(session.email || "alex.morgan@example.com");
+    if (emailMasked) emailMasked.textContent = maskEmail(session.email || "");
   }
-
-  // Account number: stars unless identity verified
   const acct = getUserBankAccount();
   const acctEl = document.getElementById("profileAcctMasked");
   const verified = isIdentityVerified();
-  if (acctEl) {
-    acctEl.textContent = verified ? acct.accountNumber : "••••••••••";
-    acctEl.classList.toggle("masked", !verified);
+  const STAR_MASK = "**********";
+  if (acctEl) { acctEl.textContent = STAR_MASK; acctEl.classList.add("masked"); }
+
+  const verifiedBadge = document.getElementById("identityVerifiedBadge");
+  const verifyNudge = document.getElementById("verifyNudge");
+  if (verified) {
+    if (verifiedBadge) verifiedBadge.style.display = "flex";
+    if (verifyNudge) verifyNudge.style.display = "none";
+  } else {
+    if (verifiedBadge) verifiedBadge.style.display = "none";
   }
+
   const phoneStatus = document.getElementById("phoneStatus");
   const ninStatus = document.getElementById("ninStatus");
   if (phoneStatus) {
     if (verified) {
-      phoneStatus.textContent = localStorage.getItem("pesnicomPhoneVerified") || "Verified";
+      phoneStatus.innerHTML = '<span class="status-verified-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Verified</span>';
       phoneStatus.classList.remove("not-verified");
-    } else {
-      phoneStatus.textContent = "Not verified";
-      phoneStatus.classList.add("not-verified");
-    }
+    } else { phoneStatus.textContent = "Not verified"; phoneStatus.classList.add("not-verified"); }
   }
   if (ninStatus) {
     if (verified) {
-      ninStatus.textContent = "Verified";
+      ninStatus.innerHTML = '<span class="status-verified-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Verified</span>';
       ninStatus.classList.remove("not-verified");
-    } else {
-      ninStatus.textContent = "Not verified";
-      ninStatus.classList.add("not-verified");
-    }
+    } else { ninStatus.textContent = "Not verified"; ninStatus.classList.add("not-verified"); }
   }
 
-  // Star-mask account number; toggle reveal / hide when verified
   let acctRevealed = false;
-  const STAR_MASK = "★★★★★★★★★★";
-  if (acctEl) {
-    acctEl.textContent = verified ? STAR_MASK : STAR_MASK;
-    acctEl.classList.add("masked");
-  }
   const revealBtn = document.getElementById("revealAcctBtn");
   if (revealBtn) {
     revealBtn.textContent = "Reveal account number";
-    // clone to drop old listeners
     const fresh = revealBtn.cloneNode(true);
     revealBtn.parentNode.replaceChild(fresh, revealBtn);
     fresh.addEventListener("click", () => {
@@ -1027,7 +1206,6 @@ function renderProfile() {
     });
   }
 
-  // PIN status on profile
   const existingPin = getUserPin();
   const pinDot = document.getElementById("pinDot");
   const pinHint = document.getElementById("pinSetHint");
@@ -1042,22 +1220,29 @@ function renderProfile() {
     if (pinTitle) pinTitle.textContent = "Set PIN";
   }
 
-  // Photo upload
   input?.addEventListener("change", () => {
     const file = input.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) { toast("Choose an image file", "warning"); return; }
     const reader = new FileReader();
     reader.onload = () => {
-      localStorage.setItem("pesnicomProfilePhoto", reader.result);
+      updateCurrentAccount({ profilePhoto: reader.result });
       document.querySelectorAll(".avatar, .profile-photo").forEach(el => { el.src = reader.result; });
       toast("Profile picture updated", "success");
     };
     reader.readAsDataURL(file);
   });
 
+  document.getElementById("keepSignedInBtn")?.addEventListener("click", () => {
+    const s = getSession();
+    if (!s) return;
+    s.keepLoggedIn = true; s.needsPassword = false; s.lastActiveAt = Date.now();
+    localStorage.setItem("pesnicomSession", JSON.stringify(s));
+    toast("You will stay signed in on this device", "success");
+  });
+
   document.getElementById("logoutButton")?.addEventListener("click", () => {
-    if (confirm("Log out of this demo session?")) {
+    if (confirm("Log out of this account?")) {
       clearSession();
       toast("You are signed out.", "info");
       setTimeout(() => { location.href = "login.html"; }, 600);
@@ -1065,20 +1250,25 @@ function renderProfile() {
   });
 
   document.getElementById("deleteAccountButton")?.addEventListener("click", () => {
-    if (confirm("Delete this demo account and permanently clear its local data from this browser?")) {
-      ["pesnicomCart", "pesnicomOwnedCards", "pesnicomActivity", "pesnicomProfilePhoto", "pesnicomSession", "pesnicomWalletBalance", "pesnicomUserPin", "pesnicomVirtualAccount", "pesnicomPhoneVerified", "pesnicomNinVerified", "pesnicomAccountLocked", "pesnicomPinFailCount"].forEach(k => localStorage.removeItem(k));
-      toast("Demo account data cleared", "info");
+    if (confirm("Delete this account and permanently clear its data from this browser?")) {
+      const session = getSession();
+      if (session?.email) {
+        const db = getAccountsDB();
+        delete db[normalizeEmail(session.email)];
+        saveAccountsDB(db);
+      }
+      clearSession();
+      toast("Account data cleared", "info");
       setTimeout(() => { location.href = "login.html"; }, 800);
     }
   });
 
-  // Legacy bank account / PIN form support if present
   const bankNameEl = document.getElementById("userBankName");
   if (bankNameEl) {
     bankNameEl.textContent = acct.bankName;
     const acctNumEl = document.getElementById("userAccountNumber");
     const acctNameEl = document.getElementById("userAccountName");
-    if (acctNumEl) acctNumEl.textContent = verified ? acct.accountNumber : "★★★★★★★★★★";
+    if (acctNumEl) acctNumEl.textContent = verified ? acct.accountNumber : "**********";
     if (acctNameEl) acctNameEl.textContent = acct.accountName;
   }
 }
@@ -1089,7 +1279,7 @@ function setupWalletToggle() {
   let hidden = false;
   const render = () => {
     amount.dataset.hidden = hidden ? "1" : "0";
-    amount.textContent = hidden ? "••••••••" : money(getWalletBalance());
+    amount.textContent = hidden ? "********" : money(getWalletBalance());
     btn.innerHTML = `<img class="nav-icon" src="assets/icons/${hidden ? "eye-off" : "eye"}.svg" alt="">`;
     btn.setAttribute("aria-label", hidden ? "Show wallet balance" : "Hide wallet balance");
   };
@@ -1103,13 +1293,46 @@ function updateWelcomeGreeting() {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   const greeting = hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
   const session = getSession();
-  const firstName = (session?.name || "Alex").split(" ")[0];
+  const firstName = (session?.name || "there").split(" ")[0];
   heading.innerHTML = `${greeting}, ${firstName}<span>.</span>`;
+  // Desktop welcome avatar
+  const av = document.getElementById("welcomeAvatar");
+  if (av) {
+    const photo = currentAccount()?.profilePhoto || localStorage.getItem("pesnicomProfilePhoto");
+    if (photo) av.src = photo;
+    av.alt = firstName;
+  }
 }
 
 function icons() {}
 
 document.addEventListener("DOMContentLoaded", () => {
+  const sessionNow = getSession();
+  const path = (location.pathname || "").split("/").pop() || "";
+  const isAuthPage = /^(login|signup|forgot-password)\.html$/i.test(path);
+  // Production auth gate: app pages require a session
+  if (!sessionNow && !isAuthPage) {
+    location.href = "login.html";
+    return;
+  }
+  if (sessionNow && !isAuthPage) {
+    if (sessionNow.needsPassword) {
+      sessionStorage.setItem("pesnicomNeedsPassword", "1");
+      location.href = "login.html?reauth=1";
+      return;
+    }
+    touchSession();
+  }
+  if (sessionNow && !sessionNow.needsPassword && isAuthPage) {
+    location.href = "index.html";
+    return;
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    const s = getSession();
+    if (s) touchSession();
+  });
+
   const loader = document.querySelector(".page-preloader");
   if (loader) setTimeout(() => loader.classList.add("done"), 550);
   updateBadges();
@@ -1148,5 +1371,11 @@ document.addEventListener("DOMContentLoaded", () => {
   renderProfile();
   setupWalletToggle();
   updateWelcomeGreeting();
+  renderSessionLogs();
+  // Apply saved profile photo everywhere (topbar avatar included)
+  const accPhoto = currentAccount()?.profilePhoto;
+  if (accPhoto) {
+    document.querySelectorAll(".avatar, .profile-photo").forEach(el => { el.src = accPhoto; });
+  }
   icons();
 });

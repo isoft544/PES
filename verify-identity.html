@@ -6,7 +6,7 @@
 <title>Verify Identity — PesniCom</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Satisfy&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Kanit:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="styles.css" rel="stylesheet"/>
 </head>
@@ -29,7 +29,7 @@
   </div></div>
   <a class="brand" href="index.html">
     <img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/>
-    <span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span>
+    <span class="brand-name">PesniCom</span>
   </a>
   <div class="top-right"><a class="icon-button" href="cart.html"><img alt="" class="nav-icon" src="assets/icons/bag.svg"/><span class="bag-count" data-cart-count="">0</span></a></div>
 </header>
@@ -45,13 +45,26 @@
     <h1 style="text-align:center">Verify Phone &amp; NIN</h1>
     <p style="text-align:center">Your phone number and NIN must match the name on your account. Once verified, your dedicated bank account number is unlocked.</p>
     <form id="verifyForm" class="auth-form-v2">
-      <div class="field">
+      <div class="field field-with-ico">
         <label>Phone number</label>
-        <input id="phoneInput" type="tel" inputmode="tel" placeholder="e.g. 08012345678" required/>
+        <span class="field-leading-ico" aria-hidden="true">
+          <svg class="ng-flag" viewBox="0 0 18 14" xmlns="http://www.w3.org/2000/svg">
+            <rect width="6" height="14" fill="#008751"/>
+            <rect x="6" width="6" height="14" fill="#ffffff"/>
+            <rect x="12" width="6" height="14" fill="#008751"/>
+          </svg>
+        </span>
+        <input id="phoneInput" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="11" placeholder="08012345678" required autocomplete="tel"/>
       </div>
-      <div class="field">
+      <div class="field field-with-ico">
         <label>National Identification Number (NIN)</label>
-        <input id="ninInput" type="text" inputmode="numeric" maxlength="11" placeholder="11-digit NIN" required/>
+        <span class="field-leading-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/>
+          </svg>
+        </span>
+        <input id="ninInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="11" placeholder="11-digit NIN" required/>
       </div>
       <button type="submit" class="auth-submit-v2">Submit for verification</button>
     </form>
@@ -63,6 +76,15 @@
 <script src="app.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
+  if (!getSession()) { location.href = "login.html"; return; }
+  const acc = currentAccount();
+  if (acc && acc.phoneVerified && acc.ninVerified) {
+    toast("Identity already verified for this account", "info");
+  }
+  const phoneEl = document.getElementById("phoneInput");
+  const ninEl = document.getElementById("ninInput");
+  phoneEl?.addEventListener("input", () => { phoneEl.value = phoneEl.value.replace(/\D/g, "").slice(0, 11); });
+  ninEl?.addEventListener("input", () => { ninEl.value = ninEl.value.replace(/\D/g, "").slice(0, 11); });
   document.getElementById("verifyForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const phone = document.getElementById("phoneInput").value.trim();
@@ -75,9 +97,8 @@ document.addEventListener("DOMContentLoaded", () => {
       toast("NIN must be 11 digits", "warning");
       return;
     }
-    localStorage.setItem("pesnicomPhoneVerified", phone);
-    localStorage.setItem("pesnicomNinVerified", nin);
-    toast("Identity submitted. Account number unlocked.", "success");
+    updateCurrentAccount({ phone, nin, phoneVerified: true, ninVerified: true });
+    toast("Identity verified. Account number unlocked.", "success");
     setTimeout(() => location.href = "profile.html", 1000);
   });
 });

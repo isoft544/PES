@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="PesniCom">
+  <defs>
+    <linearGradient id="pcBack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a1f45"/>
+      <stop offset="100%" stop-color="#143566"/>
+    </linearGradient>
+    <linearGradient id="pcFront" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1560d4"/>
+      <stop offset="45%" stop-color="#3b93ff"/>
+      <stop offset="100%" stop-color="#7ec4ff"/>
+    </linearGradient>
+    <linearGradient id="pcChip" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2f9ff"/>
+      <stop offset="100%" stop-color="#9fd0ff"/>
+    </linearGradient>
+    <linearGradient id="pcGloss" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="40%" stop-color="#fff" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(12 8) rotate(8 15 11)">
+    <rect width="30" height="22" rx="4.5" fill="url(#pcBack)"/>
+    <rect x="4" y="5.5" width="10" height="8" rx="1.4" fill="#1e4570"/>
+    <path d="M4 8h10M4 10h10M9 5.5v8" stroke="#0d2a4a" stroke-width="0.6" opacity="0.75"/>
+  </g>
+  <g transform="translate(5 13) rotate(-5 15 11)">
+    <rect width="30" height="22" rx="4.5" fill="url(#pcFront)"/>
+    <rect x="4" y="5.5" width="10.5" height="8.5" rx="1.5" fill="url(#pcChip)"/>
+    <path d="M4 8.2h10.5M4 10.2h10.5M9.25 5.5v8.5" stroke="#3a7ec0" stroke-width="0.7" opacity="0.7"/>
+    <rect x="17.5" y="7" width="8.5" height="1.4" rx="0.7" fill="#fff" opacity="0.8"/>
+    <rect x="17.5" y="10" width="6" height="1.4" rx="0.7" fill="#fff" opacity="0.5"/>
+    <rect x="17.5" y="13" width="4" height="1.2" rx="0.6" fill="#fff" opacity="0.28"/>
+    <rect width="30" height="22" rx="4.5" fill="url(#pcGloss)"/>
+  </g>
+</svg>

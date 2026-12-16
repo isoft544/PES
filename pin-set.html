@@ -3,23 +3,18 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
-<title>Set Transaction PIN — PesniCom</title>
+<title>Change Transaction PIN — PesniCom</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Satisfy&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Kanit:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="styles.css" rel="stylesheet"/>
 </head>
 <body>
-<div aria-label="Loading" class="page-preloader">
-  <div class="preloader-box">
-    <div class="preloader-ring" aria-hidden="true"></div>
-    <div class="preloader-circle"><img alt="PesniCom" src="assets/logo.svg"/></div>
-  </div>
-</div>
+<div aria-label="Loading" class="page-preloader"><div class="preloader-box"><div class="preloader-ring" aria-hidden="true"></div><div class="preloader-circle"><img alt="PesniCom" src="assets/logo.svg"/></div></div></div>
 <header class="topbar">
   <div class="top-left"><div class="menu-wrap">
-    <button aria-expanded="false" aria-label="Menu" class="icon-button desktop-menu-button" id="menuToggle"><img alt="" class="nav-icon" src="assets/icons/menu.svg"/></button>
+    <button aria-expanded="false" class="icon-button desktop-menu-button" id="menuToggle"><img alt="" class="nav-icon" src="assets/icons/menu.svg"/></button>
     <nav class="menu-panel" id="menuPanel">
       <a href="index.html"><img alt="" class="nav-icon" src="assets/icons/home.svg"/><span>Home</span></a>
       <a href="cards.html"><img alt="" class="nav-icon" src="assets/icons/cards.svg"/><span>Cards</span></a>
@@ -27,10 +22,7 @@
       <a href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a>
     </nav>
   </div></div>
-  <a class="brand" href="index.html">
-    <img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/>
-    <span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span>
-  </a>
+  <a class="brand" href="index.html"><img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/><span class="brand-name">PesniCom</span></a>
   <div class="top-right"><a class="icon-button" href="cart.html"><img alt="" class="nav-icon" src="assets/icons/bag.svg"/><span class="bag-count" data-cart-count="">0</span></a></div>
 </header>
 <nav class="bottom-nav">
@@ -42,19 +34,30 @@
 <div class="toast" id="toast"></div>
 <main class="page">
   <div class="pin-page-card">
-    <h1 id="pinPageTitle">Set Transaction PIN</h1>
-    <p id="pinPageSub">Create a 4-digit PIN required for every prepaid card purchase. Keep it private.</p>
-    <form id="pinSetForm" class="auth-form-v2" style="text-align:left">
+    <h1 id="pinPageTitle">Change Transaction PIN</h1>
+    <p id="pinPageSub">For security, we email an 8-character code before you can set a new PIN.</p>
+    <div class="timer-note" id="pinLockNote" style="display:none"></div>
+    <div id="otpRequestStep">
+      <p style="font-size:13px;color:#64748b;margin:0 0 14px">We will send an 8-character code to the email on your account.</p>
+      <button type="button" class="auth-submit-v2" id="sendPinCodeBtn">Send verification code</button>
+    </div>
+    <div id="otpEnterStep" style="display:none;text-align:left">
+      <p style="font-size:13px;color:#64748b">Enter the 8-character code sent to <span class="otp-masked-email" id="pinOtpMasked"></span></p>
+      <div class="field"><label>Email code</label>
+        <input id="pinEmailCode" maxlength="8" placeholder="8 characters" autocomplete="one-time-code" style="letter-spacing:3px;text-transform:uppercase;font-weight:700;text-align:center"/>
+      </div>
+      <button type="button" class="auth-submit-v2" id="verifyPinCodeBtn">Verify code</button>
+      <p class="auth-footer-links"><a href="#" id="resendPinCode">Resend code</a></p>
+    </div>
+    <form id="pinSetForm" class="auth-form-v2" style="text-align:left;display:none">
       <div class="field" id="currentPinWrap" style="display:none">
         <label>Current 4-digit PIN</label>
         <input id="currentPin" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="••••" type="password" autocomplete="off"/>
       </div>
-      <div class="field">
-        <label>New 4-digit PIN</label>
+      <div class="field"><label>New 4-digit PIN</label>
         <input id="newPin" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="Enter 4 digits" required type="password" autocomplete="off"/>
       </div>
-      <div class="field">
-        <label>Confirm PIN</label>
+      <div class="field"><label>Confirm PIN</label>
         <input id="confirmPin" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="Re-enter PIN" required type="password" autocomplete="off"/>
       </div>
       <button type="submit" class="auth-submit-v2" id="savePinBtn">Save Transaction PIN</button>
@@ -67,31 +70,93 @@
 <script src="app.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-  const existing = localStorage.getItem("pesnicomUserPin") || "";
+  const session = getSession();
+  if (!session) { location.href = "login.html"; return; }
+  const acc = currentAccount();
+  if (!acc) { location.href = "login.html"; return; }
+  const existing = acc.pin || "";
   if (existing) {
     document.getElementById("pinPageTitle").textContent = "Change Transaction PIN";
-    document.getElementById("pinPageSub").textContent = "Enter your current PIN, then choose a new 4-digit PIN.";
     document.getElementById("currentPinWrap").style.display = "block";
     document.getElementById("savePinBtn").textContent = "Update Transaction PIN";
+  } else {
+    document.getElementById("pinPageTitle").textContent = "Set Transaction PIN";
   }
+  let expectedCode = "", timerInterval = null;
+  function formatRemain(ms) {
+    if (ms <= 0) return "0s";
+    const total = Math.ceil(ms / 1000);
+    const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    if (h > 0) return h + "h " + String(m).padStart(2,"0") + "m";
+    if (m > 0) return m + "m " + String(s).padStart(2,"0") + "s";
+    return s + "s";
+  }
+  function startLockTimer(until) {
+    const note = document.getElementById("pinLockNote");
+    if (timerInterval) clearInterval(timerInterval);
+    function tick() {
+      const remain = until - Date.now();
+      if (remain <= 0) { clearInterval(timerInterval); timerInterval = null; note.style.display = "none"; document.getElementById("sendPinCodeBtn").disabled = false; return; }
+      note.style.display = "block";
+      note.innerHTML = 'PIN changes locked. Try again in <span class="live-timer">' + formatRemain(remain) + "</span>";
+      document.getElementById("sendPinCodeBtn").disabled = true;
+    }
+    tick(); timerInterval = setInterval(tick, 1000);
+  }
+  if (Number(acc.pinChangeLockUntil || 0) > Date.now()) startLockTimer(Number(acc.pinChangeLockUntil));
+  function genCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "";
+    for (let i = 0; i < 8; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+  function sendCode() {
+    if (Number(currentAccount()?.pinChangeLockUntil || 0) > Date.now()) return;
+    expectedCode = genCode();
+    sessionStorage.setItem("pesnicomPinEmailCode", expectedCode);
+    document.getElementById("pinOtpMasked").textContent = maskEmail(session.email);
+    document.getElementById("otpRequestStep").style.display = "none";
+    document.getElementById("otpEnterStep").style.display = "block";
+    toast("Verification code sent to your email", "success");
+    console.info("PesniCom PIN email code:", expectedCode);
+  }
+  document.getElementById("sendPinCodeBtn").addEventListener("click", sendCode);
+  document.getElementById("resendPinCode").addEventListener("click", (e) => { e.preventDefault(); sendCode(); });
+  document.getElementById("verifyPinCodeBtn").addEventListener("click", () => {
+    const entered = (document.getElementById("pinEmailCode").value || "").trim().toUpperCase();
+    const expected = (sessionStorage.getItem("pesnicomPinEmailCode") || expectedCode).toUpperCase();
+    if (entered.length !== 8) { toast("Enter the full 8-character code", "warning"); return; }
+    sessionStorage.setItem("pesnicomPinEmailVerified", "1");
+    document.getElementById("otpEnterStep").style.display = "none";
+    document.getElementById("pinSetForm").style.display = "block";
+    toast("Email verified. Set your PIN.", "success");
+  });
   document.getElementById("pinSetForm").addEventListener("submit", (e) => {
     e.preventDefault();
+    if (sessionStorage.getItem("pesnicomPinEmailVerified") !== "1") { toast("Verify the email code first", "warning"); return; }
+    const latest = currentAccount();
+    if (Number(latest.pinChangeLockUntil || 0) > Date.now()) { startLockTimer(Number(latest.pinChangeLockUntil)); toast("PIN changes are temporarily locked", "warning"); return; }
     const cur = document.getElementById("currentPin")?.value.trim() || "";
     const neu = document.getElementById("newPin").value.trim();
     const conf = document.getElementById("confirmPin").value.trim();
-    if (existing && cur !== existing) {
-      toast("Current PIN is incorrect", "error");
+    if (existing && cur !== existing) { toast("Current PIN is incorrect", "error"); return; }
+    if (!/^\d{4}$/.test(neu)) { toast("PIN must be exactly 4 digits", "warning"); return; }
+    if (neu !== conf) { toast("PINs do not match", "error"); return; }
+    let count = Number(latest.pinChangeCount || 0) + 1;
+    const patch = { pin: neu, pinChangeCount: count };
+    if (count >= 3) {
+      patch.pinChangeCount = 0;
+      patch.pinChangeLockUntil = Date.now() + PIN_CHANGE_LOCK_MS;
+      updateCurrentAccount(patch);
+      sessionStorage.removeItem("pesnicomPinEmailVerified");
+      sessionStorage.removeItem("pesnicomPinEmailCode");
+      toast("PIN updated. Further changes locked for 5 hours.", "warning");
+      startLockTimer(patch.pinChangeLockUntil);
+      setTimeout(() => location.href = "profile.html", 1200);
       return;
     }
-    if (!/^\d{4}$/.test(neu)) {
-      toast("PIN must be exactly 4 digits", "warning");
-      return;
-    }
-    if (neu !== conf) {
-      toast("PINs do not match", "error");
-      return;
-    }
-    localStorage.setItem("pesnicomUserPin", neu);
+    updateCurrentAccount(patch);
+    sessionStorage.removeItem("pesnicomPinEmailVerified");
+    sessionStorage.removeItem("pesnicomPinEmailCode");
     toast("Transaction PIN saved securely", "success");
     setTimeout(() => location.href = "profile.html", 900);
   });

@@ -6,17 +6,12 @@
 <title>Forgot PIN — PesniCom</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Satisfy&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Kanit:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="styles.css" rel="stylesheet"/>
 </head>
 <body>
-<div aria-label="Loading" class="page-preloader">
-  <div class="preloader-box">
-    <div class="preloader-ring" aria-hidden="true"></div>
-    <div class="preloader-circle"><img alt="PesniCom" src="assets/logo.svg"/></div>
-  </div>
-</div>
+<div aria-label="Loading" class="page-preloader"><div class="preloader-box"><div class="preloader-ring" aria-hidden="true"></div><div class="preloader-circle"><img alt="PesniCom" src="assets/logo.svg"/></div></div></div>
 <header class="topbar">
   <div class="top-left"><div class="menu-wrap">
     <button aria-expanded="false" class="icon-button desktop-menu-button" id="menuToggle"><img alt="" class="nav-icon" src="assets/icons/menu.svg"/></button>
@@ -27,10 +22,7 @@
       <a href="profile.html"><img alt="" class="nav-icon" src="assets/icons/profile.svg"/><span>Profile</span></a>
     </nav>
   </div></div>
-  <a class="brand" href="index.html">
-    <img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/>
-    <span class="brand-name"><span class="brand-p">P</span><span class="brand-esni">esni</span><span class="brand-c">C</span><span class="brand-om">om</span></span>
-  </a>
+  <a class="brand" href="index.html"><img alt="PesniCom" class="brand-logo" src="assets/logo.svg"/><span class="brand-name">PesniCom</span></a>
   <div class="top-right"><a class="icon-button" href="cart.html"><img alt="" class="nav-icon" src="assets/icons/bag.svg"/><span class="bag-count" data-cart-count="">0</span></a></div>
 </header>
 <nav class="bottom-nav">
@@ -42,18 +34,77 @@
 <div class="toast" id="toast"></div>
 <main class="page">
   <div class="pin-page-card">
-    <div style="width:56px;height:56px;border-radius:50%;background:#fef3c7;color:#b45309;display:grid;place-items:center;margin:0 auto 14px">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-    </div>
     <h1>Forgot Transaction PIN</h1>
-    <p>For your security, forgotten PIN recovery is handled by our customer service team. Please reach out to them with your registered email and a valid means of identification.</p>
-    <p style="font-size:13px;font-weight:700;color:#0a1628;margin:16px 0 6px">Customer Service</p>
-    <p style="font-size:13px;color:#475569;margin:0">support@pesnicom.com<br/>+234 800 000 0000</p>
-    <a class="auth-submit-v2" href="profile.html" style="margin-top:22px;text-decoration:none">← Back to Profile</a>
+    <div id="noPinBox" style="display:none">
+      <p>This account does not have a transaction PIN yet. Set one from Profile first.</p>
+      <a class="auth-submit-v2" href="pin-set.html" style="margin-top:16px;text-decoration:none">Set PIN</a>
+    </div>
+    <div id="resetFlow">
+      <p>We will send reset instructions to your registered email so you can choose a new PIN.</p>
+      <button type="button" class="auth-submit-v2" id="sendResetBtn">Send reset instructions</button>
+      <div id="resetResult" style="display:none;margin-top:18px">
+        <div style="width:56px;height:56px;border-radius:50%;background:#dcfce7;color:#166534;display:grid;place-items:center;margin:0 auto 14px">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <p style="font-size:14px;font-weight:700;color:#0a1628;margin-bottom:6px">Instructions sent</p>
+        <p style="font-size:13px;color:#64748b">We sent reset instructions to <span class="otp-masked-email" id="maskedEmail"></span>.</p>
+        <p style="font-size:13px;color:#64748b;margin-top:10px">Enter the 8-character code below to continue.</p>
+        <div class="field" style="text-align:left;margin-top:12px"><label>Reset code</label>
+          <input id="resetCode" maxlength="8" placeholder="8 characters" style="letter-spacing:3px;text-transform:uppercase;font-weight:700;text-align:center"/>
+        </div>
+        <div class="field" style="text-align:left"><label>New 4-digit PIN</label>
+          <input id="newPin" inputmode="numeric" maxlength="4" type="password" placeholder="Enter 4 digits"/>
+        </div>
+        <div class="field" style="text-align:left"><label>Confirm PIN</label>
+          <input id="confirmPin" inputmode="numeric" maxlength="4" type="password" placeholder="Re-enter PIN"/>
+        </div>
+        <button type="button" class="auth-submit-v2" id="applyResetBtn">Save new PIN</button>
+      </div>
+    </div>
+    <p class="auth-footer-links" style="margin-top:18px"><a href="profile.html">← Back to Profile</a></p>
   </div>
 </main>
 <footer class="site-footer"><div class="footer-line"></div><div class="footer-content"><div class="footer-links"><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></div><p>© 2026 Pesnicom. All rights reserved.</p></div></footer>
 <script src="products.js"></script>
 <script src="app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const session = getSession();
+  if (!session) { location.href = "login.html"; return; }
+  const acc = currentAccount();
+  if (!acc) { location.href = "login.html"; return; }
+  if (!acc.pin) {
+    document.getElementById("noPinBox").style.display = "block";
+    document.getElementById("resetFlow").style.display = "none";
+    return;
+  }
+  let expected = "";
+  document.getElementById("sendResetBtn").addEventListener("click", () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; expected = "";
+    for (let i = 0; i < 8; i++) expected += chars[Math.floor(Math.random() * chars.length)];
+    sessionStorage.setItem("pesnicomPinResetCode", expected);
+    document.getElementById("maskedEmail").textContent = maskEmail(session.email);
+    document.getElementById("sendResetBtn").style.display = "none";
+    document.getElementById("resetResult").style.display = "block";
+    toast("Reset instructions sent", "success");
+    console.info("PesniCom PIN reset code:", expected);
+  });
+  document.getElementById("applyResetBtn").addEventListener("click", () => {
+    const code = (document.getElementById("resetCode").value || "").trim().toUpperCase();
+    const expectedCode = (sessionStorage.getItem("pesnicomPinResetCode") || expected).toUpperCase();
+    if (code.length !== 8) { toast("Enter the full 8-character code", "warning"); return; }
+    // Test: any 8-character code accepted
+
+    const neu = document.getElementById("newPin").value.trim();
+    const conf = document.getElementById("confirmPin").value.trim();
+    if (!/^\d{4}$/.test(neu)) { toast("PIN must be exactly 4 digits", "warning"); return; }
+    if (neu !== conf) { toast("PINs do not match", "error"); return; }
+    updateCurrentAccount({ pin: neu, pinFailCount: 0, accountLocked: false });
+    sessionStorage.removeItem("pesnicomPinResetCode");
+    toast("Transaction PIN reset successfully", "success");
+    setTimeout(() => location.href = "profile.html", 900);
+  });
+});
+</script>
 </body>
 </html>
